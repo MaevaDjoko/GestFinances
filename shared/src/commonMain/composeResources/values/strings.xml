@@ -98,6 +98,7 @@
     <string name="categorie_defaut_loisirs">Loisirs</string>
     <string name="categorie_defaut_sante">Santé</string>
     <string name="categorie_defaut_shopping">Shopping</string>
+    <string name="categorie_defaut_epargne">Épargne</string>
     <string name="categorie_defaut_autres_depenses">Autres dépenses</string>
     <string name="categorie_defaut_salaire">Salaire</string>
     <string name="categorie_defaut_activite_annexe">Activité annexe</string>
@@ -119,7 +120,7 @@
     <string name="accueil_dernieres_operations">Dernières opérations</string>
     <string name="accueil_vide_titre">Aucune opération ce mois-ci</string>
     <string name="accueil_vide_detail">Ajoutez une dépense ou un revenu pour commencer.</string>
-    <string name="echeance_aujourdhui">Aujourd\'hui</string>
+    <string name="echeance_aujourdhui">Aujourd'hui</string>
     <string name="echeance_demain">Demain</string>
     <plurals name="echeance_dans_jours">
         <item quantity="one">Dans %1$d jour</item>
@@ -163,13 +164,15 @@
     <string name="categories_utilisee_detail">Cette catégorie est utilisée %1$d fois (opérations ou récurrences). Réaffectez-les à une autre catégorie avant de la supprimer.</string>
     <string name="categories_budget_supprime">Son éventuel budget sera aussi supprimé.</string>
     <string name="categories_supprimee">« %1$s » supprimée</string>
-    <string name="categories_suppression_impossible">« %1$s » est utilisée : modifiez d\'abord les opérations concernées</string>
+    <string name="categories_suppression_impossible">« %1$s » est utilisée : modifiez d'abord les opérations concernées</string>
     <string name="categorie_modifier">Modifier la catégorie</string>
     <string name="categorie_nouvelle_revenu">Nouvelle catégorie de revenu</string>
     <string name="categorie_nouvelle_depense">Nouvelle catégorie de dépense</string>
     <string name="categorie_nom">Nom</string>
     <string name="categorie_nom_existe">Ce nom existe déjà</string>
     <string name="categorie_couleur">Couleur</string>
+    <string name="categorie_enveloppe">Enveloppe</string>
+    <string name="categorie_enveloppe_aide">Sert au calcul de votre méthode d'épargne (50/30/20 ou 75/10/15).</string>
     <string-array name="noms_couleurs">
         <item>Bleu</item>
         <item>Orange</item>
@@ -183,7 +186,7 @@
     <string name="couleur_gris">Gris</string>
 
     <!-- ===== Édition d'une opération ===== -->
-    <string name="edition_modifier">Modifier l\'opération</string>
+    <string name="edition_modifier">Modifier l'opération</string>
     <string name="edition_nouvelle_recurrence">Nouvelle récurrence</string>
     <string name="edition_nouvelle_operation">Nouvelle opération</string>
     <string name="edition_generee_titre">Générée par une opération récurrente</string>
@@ -192,8 +195,8 @@
     <string name="edition_premiere_echeance">Première échéance : %1$s</string>
     <string name="edition_repeter">Répéter</string>
     <string name="edition_une_seule_fois">Une seule fois</string>
-    <string name="edition_aide_rattrapage">Les échéances jusqu\'à aujourd\'hui seront ajoutées tout de suite, puis automatiquement %1$s.</string>
-    <string name="edition_aide_future">Rien n\'est ajouté avant le %1$s, puis l\'opération reviendra %2$s.</string>
+    <string name="edition_aide_rattrapage">Les échéances jusqu'à aujourd'hui seront ajoutées tout de suite, puis automatiquement %1$s.</string>
+    <string name="edition_aide_future">Rien n'est ajouté avant le %1$s, puis l'opération reviendra %2$s.</string>
     <string name="edition_libelle_recurrence">Libellé (ex. Loyer, Salaire)</string>
     <string name="edition_note">Note (facultatif)</string>
     <string name="edition_creer_recurrence">Créer la récurrence</string>
@@ -203,7 +206,7 @@
     <!-- ===== Opérations récurrentes ===== -->
     <string name="recurrences_titre">Opérations récurrentes</string>
     <string name="recurrences_vide_titre">Aucune opération récurrente</string>
-    <string name="recurrences_vide_detail">Loyer, salaire, abonnements… Créez-les une fois, elles s\'ajouteront toutes seules à chaque échéance.</string>
+    <string name="recurrences_vide_detail">Loyer, salaire, abonnements… Créez-les une fois, elles s'ajouteront toutes seules à chaque échéance.</string>
     <string name="recurrences_revenus_fixes">Revenus fixes / mois</string>
     <string name="recurrences_charges_fixes">Charges fixes / mois</string>
     <string name="recurrences_prochaine">Prochaine : %1$s</string>
@@ -216,7 +219,7 @@
     </plurals>
     <string name="recurrence_prochaines">Prochaines : %1$s</string>
     <string name="recurrence_libelle">Libellé (ex. Loyer, Netflix)</string>
-    <string name="recurrence_aide_modification">Les modifications s\'appliquent aux prochaines échéances. Les opérations déjà enregistrées ne changent pas.</string>
+    <string name="recurrence_aide_modification">Les modifications s'appliquent aux prochaines échéances. Les opérations déjà enregistrées ne changent pas.</string>
     <string name="recurrence_supprimer_titre">Supprimer cette récurrence ?</string>
     <string name="recurrence_supprimer_detail">Plus aucune échéance ne sera ajoutée. Les opérations déjà enregistrées sont conservées.</string>
 
@@ -225,22 +228,51 @@
     <string name="reglages_vision_board_detail">Vos objectifs à court, moyen et long terme</string>
     <string name="reglages_categories_detail">Créer, renommer ou supprimer vos catégories</string>
     <string name="reglages_recurrences_detail">Loyer, salaire, abonnements…</string>
+    <string name="reglages_methode_detail">50/30/20 ou 75/10/15, avec un conseil adapté à vos dépenses</string>
     <string name="reglages_devise">Devise</string>
-    <string name="reglages_devise_aide">Le changement de devise modifie seulement l\'affichage : les montants ne sont pas convertis.</string>
+    <string name="reglages_devise_aide">Le changement de devise modifie seulement l'affichage : les montants ne sont pas convertis.</string>
     <string name="reglages_donnees_locales">Vos données restent sur cet appareil.</string>
 
     <!-- ===== Vision board ===== -->
     <string name="visionboard_titre">Mon vision board</string>
-    <string name="visionboard_commencer">C\'est parti</string>
+    <string name="visionboard_commencer">C'est parti</string>
     <string name="visionboard_bienvenue">Bienvenue !</string>
     <string name="visionboard_intro">Quels sont vos projets ? Notez ce que vous voulez financer, à court, moyen et long terme. Vous pourrez compléter votre vision board à tout moment.</string>
     <string name="visionboard_exemple">Par exemple : %1$s.</string>
     <string name="visionboard_ajouter">Ajouter un objectif</string>
     <string name="visionboard_montant_vise">Objectif : %1$s</string>
     <string name="objectif_nouveau">Nouvel objectif</string>
-    <string name="objectif_modifier">Modifier l\'objectif</string>
+    <string name="objectif_modifier">Modifier l'objectif</string>
     <string name="objectif_titre">Mon objectif</string>
     <string name="objectif_echeance">Échéance</string>
     <string name="objectif_montant">Montant visé (facultatif)</string>
     <string name="objectif_montant_invalide">Montant invalide</string>
+
+    <!-- ===== Méthode d'épargne ===== -->
+    <string name="enveloppe_charges">Charges</string>
+    <string name="enveloppe_loisirs">Loisirs</string>
+    <string name="enveloppe_epargne">Épargne</string>
+    <string name="methode_titre">Méthode d'épargne</string>
+    <string name="methode_nom">%1$d/%2$d/%3$d</string>
+    <string name="methode_detail">%1$d % charges · %2$d % loisirs · %3$d % épargne</string>
+    <string name="methode_conseillee">Conseillée</string>
+    <string name="methode_choisir">Choisir ma méthode</string>
+    <string name="methode_cibles">Chaque mois : charges ≤ %1$s · loisirs ≤ %2$s · épargne ≥ %3$s</string>
+    <string name="epargne_periode">%1$s – %2$s</string>
+    <string name="epargne_revenus_moyens">Revenus moyens : %1$s / mois</string>
+    <string name="epargne_par_mois">%1$s / mois</string>
+    <string name="epargne_part">%1$d %</string>
+    <string name="epargne_part_cible">%1$d % / %2$d %</string>
+    <string name="epargne_dont_fixes">dont fixes : %1$s / mois</string>
+    <string name="epargne_dont_variables">dont variables : %1$s / mois</string>
+    <string name="conseil_donnees_insuffisantes">Pas encore assez de données : il faut au moins un mois complet avec des revenus. Vous pouvez tout de même choisir une méthode dès maintenant.</string>
+    <string name="conseil_50_30_20">Vos charges représentent %1$d % de vos revenus : la méthode 50/30/20 est atteignable.</string>
+    <string name="conseil_75_10_15">Vos charges représentent %1$d % de vos revenus : la méthode 75/10/15 est la bonne base.</string>
+    <string name="conseil_charges_trop_elevees">Vos charges représentent %1$d % de vos revenus : aucune des deux méthodes ne tient pour l'instant. Commencez par réduire vos charges variables :</string>
+    <string name="conseil_charges_fixes">Vos charges sont presque toutes fixes : revoyez en priorité vos contrats et abonnements.</string>
+    <string name="epargne_explication">Charges : dépenses des catégories « Charges » (fixes = opérations récurrentes, variables = le reste). Épargne : ce qui reste de vos revenus après les charges et les loisirs.</string>
+    <string name="epargne_classer_categories">Classer mes catégories</string>
+    <string name="suivi_titre">Méthode %1$s · %2$s</string>
+    <string name="suivi_sans_revenus">Pas encore de revenus ce mois-ci : la répartition s'affichera dès le premier revenu.</string>
+    <string name="suivi_choisir_detail">50/30/20 ou 75/10/15 : l'appli analyse vos 3 derniers mois pour vous conseiller.</string>
 </resources>

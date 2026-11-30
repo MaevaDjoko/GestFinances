@@ -17,7 +17,7 @@ interface FinancesDao {
 
     @Query(
         """
-        SELECT c.id, c.nom, c.icone, c.couleur, c.type,
+        SELECT c.id, c.nom, c.icone, c.couleur, c.type, c.enveloppe,
                (SELECT COUNT(*) FROM transactions t WHERE t.categorieId = c.id)
              + (SELECT COUNT(*) FROM recurrences r WHERE r.categorieId = c.id) AS utilisations
         FROM categories c
@@ -83,6 +83,26 @@ interface FinancesDao {
         """
     )
     fun totauxParCategorie(type: Int, debut: Long, fin: Long): Flow<List<TotalCategorie>>
+
+    @Query(
+        """
+        SELECT c.id AS categorieId, c.nom, c.icone, c.couleur, c.enveloppe,
+               SUM(CASE WHEN t.recurrenceId IS NULL THEN 0 ELSE t.montant END) AS fixe,
+               SUM(CASE WHEN t.recurrenceId IS NULL THEN t.montant ELSE 0 END) AS variable
+        FROM transactions t JOIN categories c ON c.id = t.categorieId
+        WHERE t.type = 0 AND t.jour BETWEEN :debut AND :fin
+        GROUP BY c.id
+        ORDER BY variable DESC
+        """
+    )
+    fun depensesParCategorie(debut: Long, fin: Long): Flow<List<DepenseCategorie>>
+
+    @Query("SELECT COALESCE(SUM(montant), 0) FROM transactions WHERE type = 1 AND jour BETWEEN :debut AND :fin")
+    fun revenusEntre(debut: Long, fin: Long): Flow<Long>
+
+    /** Date de la toute première opération enregistrée, null si aucune. */
+    @Query("SELECT MIN(jour) FROM transactions")
+    fun premierJour(): Flow<Long?>
 
     // ---- Récurrences ----
     @Query(

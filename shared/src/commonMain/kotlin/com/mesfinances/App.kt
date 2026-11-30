@@ -39,6 +39,7 @@ import com.mesfinances.ui.Route
 import com.mesfinances.ui.accueil.EcranAccueil
 import com.mesfinances.ui.budgets.EcranBudgets
 import com.mesfinances.ui.categories.EcranCategories
+import com.mesfinances.ui.epargne.EcranMethodeEpargne
 import com.mesfinances.ui.edition.EcranEdition
 import com.mesfinances.ui.recurrences.EcranEditionRecurrence
 import com.mesfinances.ui.recurrences.EcranRecurrences
@@ -138,12 +139,13 @@ private fun Navigation() {
                     onOuvrir = { id -> ouvrirEdition(id, 0) },
                 )
             }
-            composable<Route.Budgets> { EcranBudgets() }
+            composable<Route.Budgets> { EcranBudgets(onMethode = { nav.navigate(Route.MethodeEpargne) }) }
             composable<Route.Stats> { EcranStats() }
             composable<Route.Reglages> {
                 EcranReglages(
                     onRetour = { nav.popBackStack() },
                     onVisionBoard = { nav.navigate(Route.VisionBoard) },
+                    onMethodeEpargne = { nav.navigate(Route.MethodeEpargne) },
                     onCategories = { nav.navigate(Route.Categories) },
                     onRecurrences = { nav.navigate(Route.Recurrences) },
                 )
@@ -168,6 +170,9 @@ private fun Navigation() {
                     onTermine = { nav.popBackStack() },
                     onOuvrirRecurrence = ouvrirRecurrence,
                 )
+            }
+            composable<Route.MethodeEpargne> {
+                EcranMethodeEpargne(onRetour = { nav.popBackStack() }, onCategories = { nav.navigate(Route.Categories) })
             }
             composable<Route.VisionBoard> {
                 EcranVisionBoard(premierLancement = false, onTermine = { nav.popBackStack() })

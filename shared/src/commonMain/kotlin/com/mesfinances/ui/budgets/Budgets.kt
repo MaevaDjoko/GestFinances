@@ -61,6 +61,7 @@ import com.mesfinances.ui.components.Carte
 import com.mesfinances.ui.components.Libelle
 import com.mesfinances.ui.components.PastilleCategorie
 import com.mesfinances.ui.components.SelecteurMois
+import com.mesfinances.ui.libelleMois
 import com.mesfinances.ui.theme.LocalPalette
 import com.mesfinances.ui.vecteurIcone
 import org.jetbrains.compose.resources.stringResource
@@ -68,7 +69,7 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun EcranBudgets(vm: BudgetsViewModel = koinViewModel()) {
+fun EcranBudgets(onMethode: () -> Unit, vm: BudgetsViewModel = koinViewModel()) {
     val e by vm.etat.collectAsStateWithLifecycle()
     var edition by remember { mutableStateOf<LigneBudget?>(null) }
     val palette = LocalPalette.current
@@ -88,6 +89,7 @@ fun EcranBudgets(vm: BudgetsViewModel = koinViewModel()) {
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             item { SelecteurMois(e.mois, vm::moisPrecedent, vm::moisSuivant) }
+            item { CarteSuiviMethode(e.methode, e.repartition, e.devise, libelleMois(e.mois), onMethode) }
             if (e.totalPlafond > 0) {
                 item {
                     Carte {

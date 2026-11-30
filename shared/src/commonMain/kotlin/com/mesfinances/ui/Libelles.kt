@@ -2,8 +2,10 @@ package com.mesfinances.ui
 
 import androidx.compose.runtime.Composable
 import com.mesfinances.domain.Devise
+import com.mesfinances.domain.Enveloppe
 import com.mesfinances.domain.Frequence
 import com.mesfinances.domain.Horizon
+import com.mesfinances.domain.MethodeEpargne
 import com.mesfinances.domain.Mois
 import com.mesfinances.domain.aujourdhui
 import com.mesfinances.resources.Res
@@ -15,6 +17,9 @@ import com.mesfinances.resources.devise_eur
 import com.mesfinances.resources.devise_usd
 import com.mesfinances.resources.devise_xaf
 import com.mesfinances.resources.devise_xof
+import com.mesfinances.resources.enveloppe_charges
+import com.mesfinances.resources.enveloppe_epargne
+import com.mesfinances.resources.enveloppe_loisirs
 import com.mesfinances.resources.frequence_annuelle
 import com.mesfinances.resources.frequence_hebdomadaire
 import com.mesfinances.resources.frequence_mensuelle
@@ -29,6 +34,7 @@ import com.mesfinances.resources.horizon_moyen
 import com.mesfinances.resources.horizon_moyen_duree
 import com.mesfinances.resources.horizon_moyen_exemple
 import com.mesfinances.resources.jours_semaine
+import com.mesfinances.resources.methode_nom
 import com.mesfinances.resources.noms_mois
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
@@ -97,3 +103,15 @@ fun libelleJour(jour: Long): String {
     }
     return texte.replaceFirstChar { it.uppercase() }
 }
+
+val Enveloppe.libelle: StringResource
+    get() = when (this) {
+        Enveloppe.CHARGES -> Res.string.enveloppe_charges
+        Enveloppe.LOISIRS -> Res.string.enveloppe_loisirs
+        Enveloppe.EPARGNE -> Res.string.enveloppe_epargne
+    }
+
+/** « 50/30/20 ». */
+@Composable
+fun nomMethode(methode: MethodeEpargne): String =
+    stringResource(Res.string.methode_nom, methode.charges, methode.loisirs, methode.epargne)

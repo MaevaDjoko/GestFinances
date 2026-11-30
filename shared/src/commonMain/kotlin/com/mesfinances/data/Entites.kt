@@ -21,6 +21,8 @@ data class CategorieEntity(
     /** Index dans la palette catégorielle (0..7), -1 = gris neutre. */
     val couleur: Int,
     val type: Int,
+    /** Code de [com.mesfinances.domain.Enveloppe] (catégories de dépense uniquement). */
+    @ColumnInfo(defaultValue = "0") val enveloppe: Int = 0,
 )
 
 @Entity(
@@ -159,6 +161,7 @@ data class CategorieUtilisation(
     val icone: String,
     val couleur: Int,
     val type: Int,
+    val enveloppe: Int,
     val utilisations: Int,
 )
 
@@ -170,4 +173,19 @@ data class TotalCategorie(
     val icone: String,
     val couleur: Int,
     val total: Long,
+)
+
+/** Dépenses d'une catégorie sur une période, séparées entre fixes (récurrences) et variables. */
+data class DepenseCategorie(
+    val categorieId: Long,
+    val nom: String,
+    /** Nom d'une [com.mesfinances.domain.Icone]. */
+    val icone: String,
+    val couleur: Int,
+    /** Code de [com.mesfinances.domain.Enveloppe]. */
+    val enveloppe: Int,
+    /** Opérations générées par une récurrence (loyer, abonnements…). */
+    val fixe: Long,
+    /** Toutes les autres opérations. */
+    val variable: Long,
 )

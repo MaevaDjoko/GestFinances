@@ -9,6 +9,7 @@ import com.mesfinances.ui.categories.CategoriesViewModel
 import com.mesfinances.ui.recurrences.EditionRecurrenceViewModel
 import com.mesfinances.ui.recurrences.RecurrencesViewModel
 import com.mesfinances.ui.edition.EditionViewModel
+import com.mesfinances.ui.epargne.EpargneViewModel
 import com.mesfinances.ui.reglages.ReglagesViewModel
 import com.mesfinances.ui.stats.StatsViewModel
 import com.mesfinances.ui.transactions.TransactionsViewModel
@@ -36,6 +37,7 @@ val moduleCommun = module {
     viewModelOf(::RecurrencesViewModel)
     viewModelOf(::EditionRecurrenceViewModel)
     viewModelOf(::VisionBoardViewModel)
+    viewModelOf(::EpargneViewModel)
 }
 
 fun initKoin(config: KoinAppDeclaration? = null) {

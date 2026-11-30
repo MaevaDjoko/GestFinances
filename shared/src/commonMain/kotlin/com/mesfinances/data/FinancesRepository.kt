@@ -1,9 +1,12 @@
 package com.mesfinances.data
 
 import com.mesfinances.domain.Devise
+import com.mesfinances.domain.Enveloppe
 import com.mesfinances.domain.Frequence
 import com.mesfinances.domain.Icone
+import com.mesfinances.domain.MethodeEpargne
 import com.mesfinances.domain.Mois
+import com.mesfinances.domain.Repartition
 import com.mesfinances.domain.aujourdhui
 import com.mesfinances.resources.Res
 import com.mesfinances.resources.categorie_defaut_activite_annexe
@@ -11,6 +14,7 @@ import com.mesfinances.resources.categorie_defaut_alimentation
 import com.mesfinances.resources.categorie_defaut_autres_depenses
 import com.mesfinances.resources.categorie_defaut_autres_revenus
 import com.mesfinances.resources.categorie_defaut_cadeaux
+import com.mesfinances.resources.categorie_defaut_epargne
 import com.mesfinances.resources.categorie_defaut_factures
 import com.mesfinances.resources.categorie_defaut_logement
 import com.mesfinances.resources.categorie_defaut_loisirs
@@ -19,6 +23,7 @@ import com.mesfinances.resources.categorie_defaut_sante
 import com.mesfinances.resources.categorie_defaut_shopping
 import com.mesfinances.resources.categorie_defaut_transport
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.sync.Mutex
@@ -40,6 +45,8 @@ class FinancesRepository(private val dao: FinancesDao) {
 
     val devise: Flow<Devise> = dao.reglage(CLE_DEVISE).map { code -> Devise.depuisCode(code) }
     val objectifs: Flow<List<ObjectifEntity>> = dao.objectifs()
+
+    val methodeEpargne: Flow<MethodeEpargne?> = dao.reglage(CLE_METHODE_EPARGNE).map { MethodeEpargne.depuis(it) }
 
     /** Vrai une fois le vision board rempli (ou reporté) au premier lancement. */
     val visionBoardFait: Flow<Boolean> = dao.reglage(CLE_VISION_BOARD).map { it == "1" }
@@ -136,6 +143,32 @@ class FinancesRepository(private val dao: FinancesDao) {
 
     suspend fun terminerVisionBoard() = dao.enregistrerReglage(ReglageEntity(CLE_VISION_BOARD, "1"))
 
+    // ---- Méthode d'épargne ----
+
+    suspend fun choisirMethodeEpargne(methode: MethodeEpargne) =
+        dao.enregistrerReglage(ReglageEntity(CLE_METHODE_EPARGNE, methode.name))
+
+    /** Répartition des revenus entre charges (fixes + variables), loisirs et épargne, de [premier] à [dernier] inclus. */
+    fun analyseEpargne(premier: Mois, dernier: Mois): Flow<AnalyseEpargne> = combine(
+        dao.depensesParCategorie(premier.premierJour, dernier.dernierJour),
+        dao.revenusEntre(premier.premierJour, dernier.dernierJour),
+        dao.premierJour(),
+    ) { depenses, revenus, debutDonnees ->
+        val charges = depenses.filter { it.enveloppe == Enveloppe.CHARGES.code }
+        AnalyseEpargne(
+            premierMois = premier,
+            dernierMois = dernier,
+            repartition = Repartition(
+                revenus = revenus,
+                chargesFixes = charges.sumOf { it.fixe },
+                chargesVariables = charges.sumOf { it.variable },
+                loisirs = depenses.filter { it.enveloppe == Enveloppe.LOISIRS.code }.sumOf { it.fixe + it.variable },
+                mois = moisCouverts(premier, dernier, debutDonnees),
+            ),
+            chargesVariables = charges.filter { it.variable > 0 }.sortedByDescending { it.variable },
+        )
+    }
+
     // ---- Budgets & réglages ----
 
     suspend fun definirBudget(categorieId: Long, plafond: Long?) {
@@ -151,14 +184,15 @@ class FinancesRepository(private val dao: FinancesDao) {
         if (dao.nombreCategories() > 0) return@withLock
         dao.insererCategories(
             listOf(
-                CategorieEntity(nom = getString(Res.string.categorie_defaut_alimentation), icone = Icone.COURSES.name, couleur = 0, type = TypeFlux.DEPENSE),
-                CategorieEntity(nom = getString(Res.string.categorie_defaut_logement), icone = Icone.MAISON.name, couleur = 1, type = TypeFlux.DEPENSE),
-                CategorieEntity(nom = getString(Res.string.categorie_defaut_transport), icone = Icone.BUS.name, couleur = 2, type = TypeFlux.DEPENSE),
-                CategorieEntity(nom = getString(Res.string.categorie_defaut_factures), icone = Icone.ENERGIE.name, couleur = 3, type = TypeFlux.DEPENSE),
-                CategorieEntity(nom = getString(Res.string.categorie_defaut_loisirs), icone = Icone.FETE.name, couleur = 4, type = TypeFlux.DEPENSE),
-                CategorieEntity(nom = getString(Res.string.categorie_defaut_sante), icone = Icone.SANTE.name, couleur = 5, type = TypeFlux.DEPENSE),
-                CategorieEntity(nom = getString(Res.string.categorie_defaut_shopping), icone = Icone.SHOPPING.name, couleur = 6, type = TypeFlux.DEPENSE),
-                CategorieEntity(nom = getString(Res.string.categorie_defaut_autres_depenses), icone = Icone.DIVERS.name, couleur = -1, type = TypeFlux.DEPENSE),
+                CategorieEntity(nom = getString(Res.string.categorie_defaut_alimentation), icone = Icone.COURSES.name, couleur = 0, type = TypeFlux.DEPENSE, enveloppe = Enveloppe.parDefaut(Icone.COURSES).code),
+                CategorieEntity(nom = getString(Res.string.categorie_defaut_logement), icone = Icone.MAISON.name, couleur = 1, type = TypeFlux.DEPENSE, enveloppe = Enveloppe.parDefaut(Icone.MAISON).code),
+                CategorieEntity(nom = getString(Res.string.categorie_defaut_transport), icone = Icone.BUS.name, couleur = 2, type = TypeFlux.DEPENSE, enveloppe = Enveloppe.parDefaut(Icone.BUS).code),
+                CategorieEntity(nom = getString(Res.string.categorie_defaut_factures), icone = Icone.ENERGIE.name, couleur = 3, type = TypeFlux.DEPENSE, enveloppe = Enveloppe.parDefaut(Icone.ENERGIE).code),
+                CategorieEntity(nom = getString(Res.string.categorie_defaut_loisirs), icone = Icone.FETE.name, couleur = 4, type = TypeFlux.DEPENSE, enveloppe = Enveloppe.parDefaut(Icone.FETE).code),
+                CategorieEntity(nom = getString(Res.string.categorie_defaut_sante), icone = Icone.SANTE.name, couleur = 5, type = TypeFlux.DEPENSE, enveloppe = Enveloppe.parDefaut(Icone.SANTE).code),
+                CategorieEntity(nom = getString(Res.string.categorie_defaut_shopping), icone = Icone.SHOPPING.name, couleur = 6, type = TypeFlux.DEPENSE, enveloppe = Enveloppe.parDefaut(Icone.SHOPPING).code),
+                CategorieEntity(nom = getString(Res.string.categorie_defaut_epargne), icone = Icone.EPARGNE.name, couleur = 5, type = TypeFlux.DEPENSE, enveloppe = Enveloppe.EPARGNE.code),
+                CategorieEntity(nom = getString(Res.string.categorie_defaut_autres_depenses), icone = Icone.DIVERS.name, couleur = -1, type = TypeFlux.DEPENSE, enveloppe = Enveloppe.parDefaut(Icone.DIVERS).code),
                 CategorieEntity(nom = getString(Res.string.categorie_defaut_salaire), icone = Icone.TRAVAIL.name, couleur = 0, type = TypeFlux.REVENU),
                 CategorieEntity(nom = getString(Res.string.categorie_defaut_activite_annexe), icone = Icone.ORDINATEUR.name, couleur = 1, type = TypeFlux.REVENU),
                 CategorieEntity(nom = getString(Res.string.categorie_defaut_cadeaux), icone = Icone.CADEAU.name, couleur = 2, type = TypeFlux.REVENU),
@@ -170,6 +204,7 @@ class FinancesRepository(private val dao: FinancesDao) {
     private companion object {
         const val CLE_DEVISE = "devise"
         const val CLE_VISION_BOARD = "vision_board_fait"
+        const val CLE_METHODE_EPARGNE = "methode_epargne"
     }
 }
 
@@ -188,4 +223,16 @@ internal fun echeancesDues(r: RecurrenceEntity, jour: Long): List<Long> {
         rang++
     }
     return dates
+}
+
+/** Nombre de mois de [premier] à [dernier] qui suivent la première opération enregistrée ([debutDonnees]). */
+internal fun moisCouverts(premier: Mois, dernier: Mois, debutDonnees: Long?): Int {
+    if (debutDonnees == null) return 0
+    var n = 0
+    var m = premier
+    while (m.premierJour <= dernier.premierJour) {
+        if (m.dernierJour >= debutDonnees) n++
+        m = m.suivant()
+    }
+    return n
 }

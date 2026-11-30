@@ -44,6 +44,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mesfinances.data.CategorieEntity
 import com.mesfinances.data.CategorieUtilisation
 import com.mesfinances.data.TypeFlux
+import com.mesfinances.domain.Enveloppe
 import com.mesfinances.resources.Res
 import com.mesfinances.resources.action_annuler
 import com.mesfinances.resources.action_compris
@@ -60,12 +61,13 @@ import com.mesfinances.resources.supprimer_element
 import com.mesfinances.resources.type_depenses
 import com.mesfinances.resources.type_revenus
 import com.mesfinances.ui.components.PastilleCategorie
+import com.mesfinances.ui.libelle
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
-private fun CategorieUtilisation.versEntite() = CategorieEntity(id, nom, icone, couleur, type)
+private fun CategorieUtilisation.versEntite() = CategorieEntity(id, nom, icone, couleur, type, enveloppe)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -123,11 +125,13 @@ fun EcranCategories(onRetour: () -> Unit, vm: CategoriesViewModel = koinViewMode
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(c.nom, style = MaterialTheme.typography.bodyLarge)
+                        val utilisations = when (c.utilisations) {
+                            0 -> stringResource(Res.string.categories_non_utilisee)
+                            else -> pluralStringResource(Res.plurals.categories_utilisations, c.utilisations, c.utilisations)
+                        }
                         Text(
-                            when (c.utilisations) {
-                                0 -> stringResource(Res.string.categories_non_utilisee)
-                                else -> pluralStringResource(Res.plurals.categories_utilisations, c.utilisations, c.utilisations)
-                            },
+                            if (c.type == TypeFlux.DEPENSE) "${stringResource(Enveloppe.depuisCode(c.enveloppe).libelle)} · $utilisations"
+                            else utilisations,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

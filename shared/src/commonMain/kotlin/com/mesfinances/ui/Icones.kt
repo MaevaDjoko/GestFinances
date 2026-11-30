@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.LocalHospital
 import androidx.compose.material.icons.filled.Medication
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.Pets
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Restaurant
@@ -45,6 +46,7 @@ import androidx.compose.material.icons.filled.Weekend
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.Work
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.mesfinances.domain.Enveloppe
 import com.mesfinances.domain.Horizon
 import com.mesfinances.domain.Icone
 
@@ -105,4 +107,12 @@ val Horizon.icone: Icone
         Horizon.COURT -> Icone.VOITURE
         Horizon.MOYEN -> Icone.MAISON_JARDIN
         Horizon.LONG -> Icone.TRAVAUX
+    }
+
+/** Icône de chaque enveloppe de la méthode d'épargne. */
+val Enveloppe.vecteur: ImageVector
+    get() = when (this) {
+        Enveloppe.CHARGES -> Icons.Filled.Payments
+        Enveloppe.LOISIRS -> Icons.Filled.Celebration
+        Enveloppe.EPARGNE -> Icons.Filled.Savings
     }

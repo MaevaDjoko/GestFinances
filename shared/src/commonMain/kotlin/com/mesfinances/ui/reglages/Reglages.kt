@@ -15,6 +15,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Repeat
+import androidx.compose.material.icons.filled.Savings
 import androidx.compose.material.icons.filled.Sell
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -36,11 +37,13 @@ import com.mesfinances.domain.Devise
 import com.mesfinances.resources.Res
 import com.mesfinances.resources.action_retour
 import com.mesfinances.resources.categories_titre
+import com.mesfinances.resources.methode_titre
 import com.mesfinances.resources.recurrences_titre
 import com.mesfinances.resources.reglages_categories_detail
 import com.mesfinances.resources.reglages_devise
 import com.mesfinances.resources.reglages_devise_aide
 import com.mesfinances.resources.reglages_donnees_locales
+import com.mesfinances.resources.reglages_methode_detail
 import com.mesfinances.resources.reglages_recurrences_detail
 import com.mesfinances.resources.reglages_titre
 import com.mesfinances.resources.reglages_vision_board_detail
@@ -54,6 +57,7 @@ import org.koin.compose.viewmodel.koinViewModel
 fun EcranReglages(
     onRetour: () -> Unit,
     onVisionBoard: () -> Unit,
+    onMethodeEpargne: () -> Unit,
     onCategories: () -> Unit,
     onRecurrences: () -> Unit,
     vm: ReglagesViewModel = koinViewModel(),
@@ -71,6 +75,7 @@ fun EcranReglages(
     ) { marges ->
         Column(Modifier.fillMaxSize().padding(marges).verticalScroll(rememberScrollState())) {
             EntreeMenu(Icons.Filled.Flag, stringResource(Res.string.visionboard_titre), stringResource(Res.string.reglages_vision_board_detail), onVisionBoard)
+            EntreeMenu(Icons.Filled.Savings, stringResource(Res.string.methode_titre), stringResource(Res.string.reglages_methode_detail), onMethodeEpargne)
             EntreeMenu(Icons.Filled.Sell, stringResource(Res.string.categories_titre), stringResource(Res.string.reglages_categories_detail), onCategories)
             EntreeMenu(Icons.Filled.Repeat, stringResource(Res.string.recurrences_titre), stringResource(Res.string.reglages_recurrences_detail), onRecurrences)
             HorizontalDivider(Modifier.padding(vertical = 8.dp))

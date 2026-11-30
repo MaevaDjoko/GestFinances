@@ -31,6 +31,10 @@ class BudgetsViewModel(private val repo: FinancesRepository, private val moisSel
             // Les catégories budgétées d'abord, les plus entamées en tête.
             .sortedWith(compareBy<LigneBudget> { it.plafond == null }.thenByDescending { it.ratio })
         EtatBudgets(mois, devise, lignes)
+    }.combine(repo.methodeEpargne) { etat, methode ->
+        etat.copy(methode = methode)
+    }.combine(moisSelectionne.mois.flatMapLatest { repo.analyseEpargne(it, it) }) { etat, analyse ->
+        etat.copy(repartition = analyse.repartition)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), EtatBudgets())
 
     fun definir(categorieId: Long, saisie: String) {

@@ -20,6 +20,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -39,12 +40,15 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.mesfinances.data.CategorieEntity
 import com.mesfinances.data.TypeFlux
+import com.mesfinances.domain.Enveloppe
 import com.mesfinances.domain.ICONES_CATEGORIES
 import com.mesfinances.domain.Icone
 import com.mesfinances.resources.Res
 import com.mesfinances.resources.action_annuler
 import com.mesfinances.resources.action_enregistrer
 import com.mesfinances.resources.categorie_couleur
+import com.mesfinances.resources.categorie_enveloppe
+import com.mesfinances.resources.categorie_enveloppe_aide
 import com.mesfinances.resources.categorie_modifier
 import com.mesfinances.resources.categorie_nom
 import com.mesfinances.resources.categorie_nom_existe
@@ -54,6 +58,7 @@ import com.mesfinances.resources.champ_icone
 import com.mesfinances.resources.couleur_gris
 import com.mesfinances.resources.noms_couleurs
 import com.mesfinances.ui.components.PastilleCategorie
+import com.mesfinances.ui.libelle
 import com.mesfinances.ui.theme.LocalPalette
 import com.mesfinances.ui.vecteur
 import org.jetbrains.compose.resources.stringArrayResource
@@ -78,6 +83,9 @@ fun DialogueCategorie(
     var nom by remember { mutableStateOf(categorie?.nom ?: "") }
     var icone by remember { mutableStateOf(categorie?.let { Icone.depuis(it.icone) } ?: ICONES_CATEGORIES.first()) }
     var couleur by remember { mutableStateOf(categorie?.couleur ?: 0) }
+    // À la création, l'enveloppe suit l'icône tant que l'utilisateur ne l'a pas choisie lui-même.
+    var enveloppeChoisie by remember { mutableStateOf(categorie?.let { Enveloppe.depuisCode(it.enveloppe) }) }
+    val enveloppe = enveloppeChoisie ?: Enveloppe.parDefaut(icone)
 
     val nomPropre = nom.trim()
     val doublon = nomPropre.isNotEmpty() &&
@@ -134,6 +142,25 @@ fun DialogueCategorie(
                     }
                 }
 
+                if ((categorie?.type ?: type) == TypeFlux.DEPENSE) {
+                    Text(stringResource(Res.string.categorie_enveloppe), style = MaterialTheme.typography.titleSmall)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Enveloppe.entries.forEach { env ->
+                            FilterChip(
+                                selected = env == enveloppe,
+                                onClick = { enveloppeChoisie = env },
+                                label = { Text(stringResource(env.libelle)) },
+                                leadingIcon = { Icon(env.vecteur, contentDescription = null, modifier = Modifier.size(18.dp)) },
+                            )
+                        }
+                    }
+                    Text(
+                        stringResource(Res.string.categorie_enveloppe_aide),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+
                 Text(stringResource(Res.string.categorie_couleur), style = MaterialTheme.typography.titleSmall)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     (palette.series.indices.toList() + -1).forEach { i ->
@@ -169,6 +196,7 @@ fun DialogueCategorie(
                             nom = nomPropre,
                             icone = icone.name,
                             couleur = couleur,
+                            enveloppe = enveloppe.code,
                             type = categorie?.type ?: type,
                         )
                     )

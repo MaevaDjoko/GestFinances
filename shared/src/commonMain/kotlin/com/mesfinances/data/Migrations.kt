@@ -3,6 +3,7 @@ package com.mesfinances.data
 import androidx.room.migration.Migration
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.execSQL
+import com.mesfinances.domain.Enveloppe
 import com.mesfinances.domain.Icone
 
 /**
@@ -26,6 +27,25 @@ val MIGRATION_3_4 = object : Migration(3, 4) {
             }
             val connues = Icone.entries.joinToString(",") { "'${it.name}'" }
             connection.execSQL("UPDATE $table SET icone = '${Icone.DIVERS.name}' WHERE icone NOT IN ($connues)")
+        }
+    }
+}
+
+/**
+ * v5 : chaque catégorie de dépense est rangée dans une enveloppe (charges, loisirs ou épargne)
+ * pour les méthodes 50/30/20 et 75/10/15. Les catégories existantes reçoivent l'enveloppe
+ * suggérée par leur icône ; l'utilisateur peut la changer ensuite.
+ */
+val MIGRATION_4_5 = object : Migration(4, 5) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL("ALTER TABLE categories ADD COLUMN enveloppe INTEGER NOT NULL DEFAULT ${Enveloppe.CHARGES.code}")
+        connection.prepare("UPDATE categories SET enveloppe = ? WHERE icone = ? AND type = ${TypeFlux.DEPENSE}").use { requete ->
+            for (icone in Icone.entries) {
+                requete.bindLong(1, Enveloppe.parDefaut(icone).code.toLong())
+                requete.bindText(2, icone.name)
+                requete.step()
+                requete.reset()
+            }
         }
     }
 }

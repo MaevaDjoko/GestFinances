@@ -14,13 +14,14 @@ import kotlinx.coroutines.IO
         CategorieEntity::class, TransactionEntity::class, BudgetEntity::class,
         ReglageEntity::class, RecurrenceEntity::class, ObjectifEntity::class,
     ],
-    version = 4,
+    version = 5,
     autoMigrations = [
         // v2 : opérations récurrentes (nouvelle table + colonne transactions.recurrenceId).
         AutoMigration(from = 1, to = 2),
         // v3 : objectifs du vision board (nouvelle table).
         AutoMigration(from = 2, to = 3),
         // v4 : emojis remplacés par des icônes Material (voir MIGRATION_3_4).
+        // v5 : enveloppe (charges / loisirs / épargne) des catégories (voir MIGRATION_4_5).
     ],
 )
 @ConstructedBy(AppDatabaseConstructor::class)
@@ -38,6 +39,6 @@ const val NOM_BASE = "mes_finances.db"
 
 fun RoomDatabase.Builder<AppDatabase>.construire(): AppDatabase =
     setDriver(BundledSQLiteDriver())
-        .addMigrations(MIGRATION_3_4)
+        .addMigrations(MIGRATION_3_4, MIGRATION_4_5)
         .setQueryCoroutineContext(Dispatchers.IO)
         .build()
