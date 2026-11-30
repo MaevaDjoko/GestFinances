@@ -1,0 +1,81 @@
+package com.mesfinances.ui.transactions
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.mesfinances.domain.libelleJour
+import com.mesfinances.ui.components.EtatVide
+import com.mesfinances.ui.components.LigneTransaction
+import com.mesfinances.ui.components.SelecteurMois
+import org.koin.compose.viewmodel.koinViewModel
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun EcranTransactions(onAjouter: () -> Unit, onOuvrir: (Long) -> Unit, vm: TransactionsViewModel = koinViewModel()) {
+    val e by vm.etat.collectAsStateWithLifecycle()
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Opérations") },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+            )
+        },
+        floatingActionButton = {
+            FloatingActionButton(onClick = onAjouter) { Icon(Icons.Filled.Add, contentDescription = "Ajouter une opération") }
+        },
+        containerColor = MaterialTheme.colorScheme.background,
+    ) { marges ->
+        LazyColumn(Modifier.fillMaxSize().padding(marges), contentPadding = PaddingValues(bottom = 88.dp)) {
+            item { SelecteurMois(e.mois, vm::moisPrecedent, vm::moisSuivant) }
+            item {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Filtre.entries.forEach { f ->
+                        FilterChip(selected = e.filtre == f, onClick = { vm.filtrer(f) }, label = { Text(f.libelle) })
+                    }
+                }
+            }
+            if (e.groupes.isEmpty()) {
+                item { EtatVide("🧾", "Rien à afficher", "Aucune opération pour ce mois et ce filtre.") }
+            }
+            e.groupes.forEach { g ->
+                item(key = "j${g.jour}") {
+                    Row(
+                        Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(libelleJour(g.jour), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Spacer(Modifier.weight(1f))
+                        Text(e.devise.formater(g.solde, signe = true), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                items(g.operations, key = { it.id }) { t -> LigneTransaction(t, e.devise) { onOuvrir(t.id) } }
+            }
+        }
+    }
+}

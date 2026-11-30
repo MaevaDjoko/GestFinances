@@ -1,0 +1,157 @@
+package com.mesfinances.data
+
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
+import androidx.room.PrimaryKey
+
+/** Sens d'une opération. */
+object TypeFlux {
+    const val DEPENSE = 0
+    const val REVENU = 1
+}
+
+@Entity(tableName = "categories")
+data class CategorieEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val nom: String,
+    val emoji: String,
+    /** Index dans la palette catégorielle (0..7), -1 = gris neutre. */
+    val couleur: Int,
+    val type: Int,
+)
+
+@Entity(
+    tableName = "transactions",
+    foreignKeys = [
+        ForeignKey(
+            entity = CategorieEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["categorieId"],
+            onDelete = ForeignKey.RESTRICT,
+        ),
+        ForeignKey(
+            entity = RecurrenceEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["recurrenceId"],
+            onDelete = ForeignKey.SET_NULL,
+        ),
+    ],
+    indices = [Index("categorieId"), Index("jour"), Index("recurrenceId")],
+)
+data class TransactionEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    /** Montant en centimes, toujours positif ; le sens est donné par [type]. */
+    val montant: Long,
+    val type: Int,
+    val categorieId: Long,
+    val note: String,
+    /** Date en nombre de jours depuis le 1er janvier 1970. */
+    val jour: Long,
+    /** Opération récurrente qui a généré cette ligne, le cas échéant. */
+    @ColumnInfo(defaultValue = "NULL") val recurrenceId: Long? = null,
+)
+
+/**
+ * Modèle d'opération répétée (loyer, salaire…). Les échéances échues sont transformées
+ * en transactions au lancement de l'appli et à chaque retour au premier plan.
+ */
+@Entity(
+    tableName = "recurrences",
+    foreignKeys = [
+        ForeignKey(
+            entity = CategorieEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["categorieId"],
+            onDelete = ForeignKey.RESTRICT,
+        ),
+    ],
+    indices = [Index("categorieId")],
+)
+data class RecurrenceEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val montant: Long,
+    val type: Int,
+    val categorieId: Long,
+    val note: String,
+    /** Code de [com.mesfinances.domain.Frequence]. */
+    val frequence: Int,
+    /** Date de la première échéance (jours depuis 1970). */
+    val depart: Long,
+    /** Rang de la prochaine échéance à générer (0 = la première). */
+    val prochainRang: Int = 0,
+    val active: Boolean = true,
+)
+
+@Entity(
+    tableName = "budgets",
+    foreignKeys = [
+        ForeignKey(
+            entity = CategorieEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["categorieId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+)
+data class BudgetEntity(
+    @PrimaryKey val categorieId: Long,
+    /** Plafond mensuel en centimes. */
+    val plafond: Long,
+)
+
+@Entity(tableName = "reglages")
+data class ReglageEntity(
+    @PrimaryKey val cle: String,
+    val valeur: String,
+)
+
+/** Transaction jointe à sa catégorie. */
+data class TransactionDetaillee(
+    val id: Long,
+    val montant: Long,
+    val type: Int,
+    val categorieId: Long,
+    val note: String,
+    val jour: Long,
+    val categorieNom: String,
+    val categorieEmoji: String,
+    val categorieCouleur: Int,
+    val recurrenceId: Long?,
+)
+
+/** Opération récurrente jointe à sa catégorie. */
+data class RecurrenceDetaillee(
+    val id: Long,
+    val montant: Long,
+    val type: Int,
+    val categorieId: Long,
+    val note: String,
+    val frequence: Int,
+    val depart: Long,
+    val prochainRang: Int,
+    val active: Boolean,
+    val categorieNom: String,
+    val categorieEmoji: String,
+    val categorieCouleur: Int,
+)
+
+/** Catégorie avec son nombre d'utilisations (opérations + récurrences). */
+data class CategorieUtilisation(
+    val id: Long,
+    val nom: String,
+    val emoji: String,
+    val couleur: Int,
+    val type: Int,
+    val utilisations: Int,
+)
+
+/** Total par catégorie sur une période. */
+data class TotalCategorie(
+    val categorieId: Long,
+    val nom: String,
+    val emoji: String,
+    val couleur: Int,
+    val total: Long,
+)
