@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,11 +35,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.mesfinances.data.TotalCategorie
 import com.mesfinances.domain.Devise
+import com.mesfinances.resources.Res
+import com.mesfinances.resources.stats_repartition
+import com.mesfinances.resources.total
 import com.mesfinances.ui.theme.LocalPalette
+import com.mesfinances.ui.vecteurIcone
 import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Anneau de répartition par catégorie.
@@ -48,6 +54,7 @@ import kotlin.math.sqrt
 @Composable
 fun AnneauRepartition(totaux: List<TotalCategorie>, devise: Devise, modifier: Modifier = Modifier) {
     val palette = LocalPalette.current
+    val description = stringResource(Res.string.stats_repartition)
     val fond = MaterialTheme.colorScheme.surface
     val somme = totaux.sumOf { it.total }.coerceAtLeast(1)
     var selection by remember(totaux) { mutableStateOf<Long?>(null) }
@@ -58,7 +65,7 @@ fun AnneauRepartition(totaux: List<TotalCategorie>, devise: Devise, modifier: Mo
             Canvas(
                 Modifier
                     .size(220.dp)
-                    .semantics { contentDescription = "Répartition par catégorie" }
+                    .semantics { contentDescription = description }
                     .pointerInput(totaux) {
                         detectTapGestures { p ->
                             val c = Offset(size.width / 2f, size.height / 2f)
@@ -114,7 +121,7 @@ fun AnneauRepartition(totaux: List<TotalCategorie>, devise: Devise, modifier: Mo
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    selectionne?.let { "${it.emoji} ${it.nom}" } ?: "Total",
+                    selectionne?.nom ?: stringResource(Res.string.total),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -153,7 +160,13 @@ fun AnneauRepartition(totaux: List<TotalCategorie>, devise: Devise, modifier: Mo
                         CircleShape,
                     ),
                 )
-                Text("${t.emoji} ${t.nom}", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                Icon(
+                    vecteurIcone(t.icone),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(18.dp),
+                )
+                Text(t.nom, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                 Text(
                     "${pourcentage(t.total, somme)} %",
                     style = MaterialTheme.typography.bodySmall,

@@ -13,6 +13,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Flag
+import androidx.compose.material.icons.filled.Repeat
+import androidx.compose.material.icons.filled.Sell
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -26,15 +29,31 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mesfinances.domain.Devise
+import com.mesfinances.resources.Res
+import com.mesfinances.resources.action_retour
+import com.mesfinances.resources.categories_titre
+import com.mesfinances.resources.recurrences_titre
+import com.mesfinances.resources.reglages_categories_detail
+import com.mesfinances.resources.reglages_devise
+import com.mesfinances.resources.reglages_devise_aide
+import com.mesfinances.resources.reglages_donnees_locales
+import com.mesfinances.resources.reglages_recurrences_detail
+import com.mesfinances.resources.reglages_titre
+import com.mesfinances.resources.reglages_vision_board_detail
+import com.mesfinances.resources.visionboard_titre
+import com.mesfinances.ui.libelle
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EcranReglages(
     onRetour: () -> Unit,
+    onVisionBoard: () -> Unit,
     onCategories: () -> Unit,
     onRecurrences: () -> Unit,
     vm: ReglagesViewModel = koinViewModel(),
@@ -43,19 +62,20 @@ fun EcranReglages(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Réglages") },
+                title = { Text(stringResource(Res.string.reglages_titre)) },
                 navigationIcon = {
-                    IconButton(onClick = onRetour) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour") }
+                    IconButton(onClick = onRetour) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.action_retour)) }
                 },
             )
         },
     ) { marges ->
         Column(Modifier.fillMaxSize().padding(marges).verticalScroll(rememberScrollState())) {
-            EntreeMenu("🏷️", "Catégories", "Créer, renommer ou supprimer vos catégories", onCategories)
-            EntreeMenu("🔁", "Opérations récurrentes", "Loyer, salaire, abonnements…", onRecurrences)
+            EntreeMenu(Icons.Filled.Flag, stringResource(Res.string.visionboard_titre), stringResource(Res.string.reglages_vision_board_detail), onVisionBoard)
+            EntreeMenu(Icons.Filled.Sell, stringResource(Res.string.categories_titre), stringResource(Res.string.reglages_categories_detail), onCategories)
+            EntreeMenu(Icons.Filled.Repeat, stringResource(Res.string.recurrences_titre), stringResource(Res.string.reglages_recurrences_detail), onRecurrences)
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             Text(
-                "Devise",
+                stringResource(Res.string.reglages_devise),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 4.dp),
@@ -67,7 +87,7 @@ fun EcranReglages(
                 ) {
                     RadioButton(selected = d == devise, onClick = { vm.choisir(d) })
                     Column {
-                        Text(d.libelle, style = MaterialTheme.typography.bodyLarge)
+                        Text(stringResource(d.libelle), style = MaterialTheme.typography.bodyLarge)
                         Text(
                             "${d.code} · ${d.formater(123_456)}",
                             style = MaterialTheme.typography.bodySmall,
@@ -77,13 +97,13 @@ fun EcranReglages(
                 }
             }
             Text(
-                "Le changement de devise modifie seulement l'affichage : les montants ne sont pas convertis.",
+                stringResource(Res.string.reglages_devise_aide),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(16.dp),
             )
             Text(
-                "Vos données restent sur cet appareil.",
+                stringResource(Res.string.reglages_donnees_locales),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp),
@@ -93,12 +113,12 @@ fun EcranReglages(
 }
 
 @Composable
-private fun EntreeMenu(emoji: String, titre: String, detail: String, onClick: () -> Unit) {
+private fun EntreeMenu(icone: ImageVector, titre: String, detail: String, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(emoji, style = MaterialTheme.typography.titleLarge)
+        Icon(icone, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
             Text(titre, style = MaterialTheme.typography.bodyLarge)

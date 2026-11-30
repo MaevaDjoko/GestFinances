@@ -16,7 +16,8 @@ object TypeFlux {
 data class CategorieEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val nom: String,
-    val emoji: String,
+    /** Nom d'une [com.mesfinances.domain.Icone]. */
+    val icone: String,
     /** Index dans la palette catégorielle (0..7), -1 = gris neutre. */
     val couleur: Int,
     val type: Int,
@@ -101,6 +102,19 @@ data class BudgetEntity(
     val plafond: Long,
 )
 
+/** Objectif du vision board (voiture, maison, voyage…). */
+@Entity(tableName = "objectifs")
+data class ObjectifEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val titre: String,
+    /** Nom d'une [com.mesfinances.domain.Icone]. */
+    val icone: String,
+    /** Code de [com.mesfinances.domain.Horizon]. */
+    val horizon: Int,
+    /** Montant visé en centimes ; null tant que l'objectif n'est pas chiffré. */
+    val montantCible: Long? = null,
+)
+
 @Entity(tableName = "reglages")
 data class ReglageEntity(
     @PrimaryKey val cle: String,
@@ -116,7 +130,7 @@ data class TransactionDetaillee(
     val note: String,
     val jour: Long,
     val categorieNom: String,
-    val categorieEmoji: String,
+    val categorieIcone: String,
     val categorieCouleur: Int,
     val recurrenceId: Long?,
 )
@@ -133,7 +147,7 @@ data class RecurrenceDetaillee(
     val prochainRang: Int,
     val active: Boolean,
     val categorieNom: String,
-    val categorieEmoji: String,
+    val categorieIcone: String,
     val categorieCouleur: Int,
 )
 
@@ -141,7 +155,8 @@ data class RecurrenceDetaillee(
 data class CategorieUtilisation(
     val id: Long,
     val nom: String,
-    val emoji: String,
+    /** Nom d'une [com.mesfinances.domain.Icone]. */
+    val icone: String,
     val couleur: Int,
     val type: Int,
     val utilisations: Int,
@@ -151,7 +166,8 @@ data class CategorieUtilisation(
 data class TotalCategorie(
     val categorieId: Long,
     val nom: String,
-    val emoji: String,
+    /** Nom d'une [com.mesfinances.domain.Icone]. */
+    val icone: String,
     val couleur: Int,
     val total: Long,
 )

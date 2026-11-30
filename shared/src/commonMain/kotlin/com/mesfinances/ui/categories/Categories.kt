@@ -44,10 +44,28 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mesfinances.data.CategorieEntity
 import com.mesfinances.data.CategorieUtilisation
 import com.mesfinances.data.TypeFlux
+import com.mesfinances.resources.Res
+import com.mesfinances.resources.action_annuler
+import com.mesfinances.resources.action_compris
+import com.mesfinances.resources.action_retour
+import com.mesfinances.resources.action_supprimer
+import com.mesfinances.resources.categories_budget_supprime
+import com.mesfinances.resources.categories_non_utilisee
+import com.mesfinances.resources.categories_nouvelle
+import com.mesfinances.resources.categories_titre
+import com.mesfinances.resources.categories_utilisations
+import com.mesfinances.resources.categories_utilisee_detail
+import com.mesfinances.resources.confirmer_suppression
+import com.mesfinances.resources.supprimer_element
+import com.mesfinances.resources.type_depenses
+import com.mesfinances.resources.type_revenus
 import com.mesfinances.ui.components.PastilleCategorie
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
-private fun CategorieUtilisation.versEntite() = CategorieEntity(id, nom, emoji, couleur, type)
+private fun CategorieUtilisation.versEntite() = CategorieEntity(id, nom, icone, couleur, type)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -59,16 +77,16 @@ fun EcranCategories(onRetour: () -> Unit, vm: CategoriesViewModel = koinViewMode
     var aSupprimer by remember { mutableStateOf<CategorieUtilisation?>(null) }
     val snackbar = remember { SnackbarHostState() }
 
-    LaunchedEffect(Unit) { vm.messages.collect { snackbar.showSnackbar(it) } }
+    LaunchedEffect(Unit) { vm.messages.collect { m -> snackbar.showSnackbar(getString(m.texte, m.nom)) } }
 
     val visibles = categories.filter { it.type == type }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Catégories") },
+                title = { Text(stringResource(Res.string.categories_titre)) },
                 navigationIcon = {
-                    IconButton(onClick = onRetour) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour") }
+                    IconButton(onClick = onRetour) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.action_retour)) }
                 },
             )
         },
@@ -76,7 +94,7 @@ fun EcranCategories(onRetour: () -> Unit, vm: CategoriesViewModel = koinViewMode
             ExtendedFloatingActionButton(
                 onClick = { creation = true },
                 icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-                text = { Text("Nouvelle catégorie") },
+                text = { Text(stringResource(Res.string.categories_nouvelle)) },
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },
@@ -84,12 +102,12 @@ fun EcranCategories(onRetour: () -> Unit, vm: CategoriesViewModel = koinViewMode
         LazyColumn(Modifier.fillMaxSize().padding(marges), contentPadding = PaddingValues(bottom = 96.dp)) {
             item {
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(16.dp)) {
-                    listOf(TypeFlux.DEPENSE to "Dépenses", TypeFlux.REVENU to "Revenus").forEachIndexed { i, (t, libelle) ->
+                    listOf(TypeFlux.DEPENSE to Res.string.type_depenses, TypeFlux.REVENU to Res.string.type_revenus).forEachIndexed { i, (t, libelle) ->
                         SegmentedButton(
                             selected = type == t,
                             onClick = { type = t },
                             shape = SegmentedButtonDefaults.itemShape(i, 2),
-                        ) { Text(libelle) }
+                        ) { Text(stringResource(libelle)) }
                     }
                 }
             }
@@ -101,15 +119,14 @@ fun EcranCategories(onRetour: () -> Unit, vm: CategoriesViewModel = koinViewMode
                         .padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    PastilleCategorie(c.emoji, c.couleur)
+                    PastilleCategorie(c.icone, c.couleur)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(c.nom, style = MaterialTheme.typography.bodyLarge)
                         Text(
                             when (c.utilisations) {
-                                0 -> "Non utilisée"
-                                1 -> "1 utilisation"
-                                else -> "${c.utilisations} utilisations"
+                                0 -> stringResource(Res.string.categories_non_utilisee)
+                                else -> pluralStringResource(Res.plurals.categories_utilisations, c.utilisations, c.utilisations)
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -118,7 +135,7 @@ fun EcranCategories(onRetour: () -> Unit, vm: CategoriesViewModel = koinViewMode
                     IconButton(onClick = { aSupprimer = c }) {
                         Icon(
                             Icons.Filled.Delete,
-                            contentDescription = "Supprimer ${c.nom}",
+                            contentDescription = stringResource(Res.string.supprimer_element, c.nom),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -149,25 +166,25 @@ fun EcranCategories(onRetour: () -> Unit, vm: CategoriesViewModel = koinViewMode
     aSupprimer?.let { c ->
         AlertDialog(
             onDismissRequest = { aSupprimer = null },
-            title = { Text("Supprimer « ${c.nom} » ?") },
+            title = { Text(stringResource(Res.string.confirmer_suppression, c.nom)) },
             text = {
                 Text(
                     if (c.utilisations > 0)
-                        "Cette catégorie est utilisée ${c.utilisations} fois (opérations ou récurrences). Réaffectez-les à une autre catégorie avant de la supprimer."
-                    else "Son éventuel budget sera aussi supprimé."
+                        stringResource(Res.string.categories_utilisee_detail, c.utilisations)
+                    else stringResource(Res.string.categories_budget_supprime)
                 )
             },
             confirmButton = {
                 if (c.utilisations == 0) {
                     TextButton(onClick = { vm.supprimer(c); aSupprimer = null }) {
-                        Text("Supprimer", color = MaterialTheme.colorScheme.error)
+                        Text(stringResource(Res.string.action_supprimer), color = MaterialTheme.colorScheme.error)
                     }
                 } else {
-                    TextButton(onClick = { aSupprimer = null }) { Text("Compris") }
+                    TextButton(onClick = { aSupprimer = null }) { Text(stringResource(Res.string.action_compris)) }
                 }
             },
             dismissButton = {
-                if (c.utilisations == 0) TextButton(onClick = { aSupprimer = null }) { Text("Annuler") }
+                if (c.utilisations == 0) TextButton(onClick = { aSupprimer = null }) { Text(stringResource(Res.string.action_annuler)) }
             },
         )
     }

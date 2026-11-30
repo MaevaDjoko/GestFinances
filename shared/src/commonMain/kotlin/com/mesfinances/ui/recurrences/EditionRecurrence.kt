@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -43,8 +44,30 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mesfinances.data.TypeFlux
 import com.mesfinances.domain.Frequence
 import com.mesfinances.domain.libelleDateCourte
+import com.mesfinances.resources.Res
+import com.mesfinances.resources.action_annuler
+import com.mesfinances.resources.action_enregistrer
+import com.mesfinances.resources.action_retour
+import com.mesfinances.resources.action_supprimer
+import com.mesfinances.resources.champ_categorie
+import com.mesfinances.resources.champ_montant
+import com.mesfinances.resources.recurrence_active
+import com.mesfinances.resources.recurrence_aide_modification
+import com.mesfinances.resources.recurrence_depuis
+import com.mesfinances.resources.recurrence_en_pause
+import com.mesfinances.resources.recurrence_libelle
+import com.mesfinances.resources.recurrence_prochaines
+import com.mesfinances.resources.recurrence_supprimer_detail
+import com.mesfinances.resources.recurrence_supprimer_titre
+import com.mesfinances.resources.recurrence_titre
+import com.mesfinances.resources.type_depense
+import com.mesfinances.resources.type_revenu
 import com.mesfinances.ui.components.Carte
 import com.mesfinances.ui.components.Libelle
+import com.mesfinances.ui.libelle
+import com.mesfinances.ui.vecteurIcone
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -62,14 +85,14 @@ fun EcranEditionRecurrence(id: Long, onTermine: () -> Unit, vm: EditionRecurrenc
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Opération récurrente") },
+                title = { Text(stringResource(Res.string.recurrence_titre)) },
                 navigationIcon = {
-                    IconButton(onClick = onTermine) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour") }
+                    IconButton(onClick = onTermine) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.action_retour)) }
                 },
                 actions = {
                     if (r != null) {
                         IconButton(onClick = { confirmerSuppression = true }) {
-                            Icon(Icons.Filled.Delete, contentDescription = "Supprimer")
+                            Icon(Icons.Filled.Delete, contentDescription = stringResource(Res.string.action_supprimer))
                         }
                     }
                 },
@@ -91,21 +114,21 @@ fun EcranEditionRecurrence(id: Long, onTermine: () -> Unit, vm: EditionRecurrenc
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Libelle(if (r.type == TypeFlux.REVENU) "Revenu" else "Dépense")
-                            Text(f.libelle, style = MaterialTheme.typography.titleMedium)
+                            Libelle(stringResource(if (r.type == TypeFlux.REVENU) Res.string.type_revenu else Res.string.type_depense))
+                            Text(stringResource(f.libelle), style = MaterialTheme.typography.titleMedium)
                         }
-                        Text(if (r.active) "Active" else "En pause", style = MaterialTheme.typography.labelLarge)
+                        Text(stringResource(if (r.active) Res.string.recurrence_active else Res.string.recurrence_en_pause), style = MaterialTheme.typography.labelLarge)
                         Switch(checked = r.active, onCheckedChange = vm::activer, modifier = Modifier.padding(start = 8.dp))
                     }
                     Text(
-                        "Depuis le ${libelleDateCourte(r.depart)} · ${r.prochainRang} échéance(s) enregistrée(s)",
+                        pluralStringResource(Res.plurals.recurrence_depuis, r.prochainRang, libelleDateCourte(r.depart), r.prochainRang),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     if (r.active) {
                         val prochaines = (0 until 3).map { f.echeance(r.depart, r.prochainRang + it) }
                         Text(
-                            "Prochaines : " + prochaines.joinToString(", ") { libelleDateCourte(it) },
+                            stringResource(Res.string.recurrence_prochaines, prochaines.joinToString(", ") { libelleDateCourte(it) }),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -116,7 +139,7 @@ fun EcranEditionRecurrence(id: Long, onTermine: () -> Unit, vm: EditionRecurrenc
             OutlinedTextField(
                 value = e.montant,
                 onValueChange = vm::montant,
-                label = { Text("Montant") },
+                label = { Text(stringResource(Res.string.champ_montant)) },
                 suffix = { Text(devise.symbole) },
                 singleLine = true,
                 textStyle = MaterialTheme.typography.headlineSmall,
@@ -124,13 +147,14 @@ fun EcranEditionRecurrence(id: Long, onTermine: () -> Unit, vm: EditionRecurrenc
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            Text("Catégorie", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(Res.string.champ_categorie), style = MaterialTheme.typography.titleSmall)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 categories.filter { it.type == r.type }.forEach { c ->
                     FilterChip(
                         selected = e.categorieId == c.id,
                         onClick = { vm.categorie(c.id) },
-                        label = { Text("${c.emoji} ${c.nom}") },
+                        label = { Text(c.nom) },
+                        leadingIcon = { Icon(vecteurIcone(c.icone), contentDescription = null, modifier = Modifier.size(18.dp)) },
                     )
                 }
             }
@@ -138,21 +162,21 @@ fun EcranEditionRecurrence(id: Long, onTermine: () -> Unit, vm: EditionRecurrenc
             OutlinedTextField(
                 value = e.note,
                 onValueChange = vm::note,
-                label = { Text("Libellé (ex. Loyer, Netflix)") },
+                label = { Text(stringResource(Res.string.recurrence_libelle)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
 
             Text(
-                "Les modifications s'appliquent aux prochaines échéances. Les opérations déjà enregistrées ne changent pas.",
+                stringResource(Res.string.recurrence_aide_modification),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            e.erreur?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            e.erreur?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
 
             Button(onClick = vm::enregistrer, modifier = Modifier.fillMaxWidth().height(52.dp)) {
-                Text("Enregistrer")
+                Text(stringResource(Res.string.action_enregistrer))
             }
         }
     }
@@ -160,14 +184,14 @@ fun EcranEditionRecurrence(id: Long, onTermine: () -> Unit, vm: EditionRecurrenc
     if (confirmerSuppression) {
         AlertDialog(
             onDismissRequest = { confirmerSuppression = false },
-            title = { Text("Supprimer cette récurrence ?") },
-            text = { Text("Plus aucune échéance ne sera ajoutée. Les opérations déjà enregistrées sont conservées.") },
+            title = { Text(stringResource(Res.string.recurrence_supprimer_titre)) },
+            text = { Text(stringResource(Res.string.recurrence_supprimer_detail)) },
             confirmButton = {
                 TextButton(onClick = { confirmerSuppression = false; vm.supprimer() }) {
-                    Text("Supprimer", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(Res.string.action_supprimer), color = MaterialTheme.colorScheme.error)
                 }
             },
-            dismissButton = { TextButton(onClick = { confirmerSuppression = false }) { Text("Annuler") } },
+            dismissButton = { TextButton(onClick = { confirmerSuppression = false }) { Text(stringResource(Res.string.action_annuler)) } },
         )
     }
 }

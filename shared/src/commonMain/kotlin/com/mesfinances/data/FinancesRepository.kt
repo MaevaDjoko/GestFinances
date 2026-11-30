@@ -2,13 +2,28 @@ package com.mesfinances.data
 
 import com.mesfinances.domain.Devise
 import com.mesfinances.domain.Frequence
+import com.mesfinances.domain.Icone
 import com.mesfinances.domain.Mois
 import com.mesfinances.domain.aujourdhui
+import com.mesfinances.resources.Res
+import com.mesfinances.resources.categorie_defaut_activite_annexe
+import com.mesfinances.resources.categorie_defaut_alimentation
+import com.mesfinances.resources.categorie_defaut_autres_depenses
+import com.mesfinances.resources.categorie_defaut_autres_revenus
+import com.mesfinances.resources.categorie_defaut_cadeaux
+import com.mesfinances.resources.categorie_defaut_factures
+import com.mesfinances.resources.categorie_defaut_logement
+import com.mesfinances.resources.categorie_defaut_loisirs
+import com.mesfinances.resources.categorie_defaut_salaire
+import com.mesfinances.resources.categorie_defaut_sante
+import com.mesfinances.resources.categorie_defaut_shopping
+import com.mesfinances.resources.categorie_defaut_transport
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import org.jetbrains.compose.resources.getString
 
 class FinancesRepository(private val dao: FinancesDao) {
 
@@ -24,6 +39,10 @@ class FinancesRepository(private val dao: FinancesDao) {
     val recurrences: Flow<List<RecurrenceDetaillee>> = dao.recurrences()
 
     val devise: Flow<Devise> = dao.reglage(CLE_DEVISE).map { code -> Devise.depuisCode(code) }
+    val objectifs: Flow<List<ObjectifEntity>> = dao.objectifs()
+
+    /** Vrai une fois le vision board rempli (ou reporté) au premier lancement. */
+    val visionBoardFait: Flow<Boolean> = dao.reglage(CLE_VISION_BOARD).map { it == "1" }
 
     // ---- Transactions ----
 
@@ -108,6 +127,15 @@ class FinancesRepository(private val dao: FinancesDao) {
         }
     }
 
+    // ---- Vision board ----
+
+    suspend fun enregistrerObjectif(objectif: ObjectifEntity) =
+        dao.enregistrerObjectif(objectif.copy(titre = objectif.titre.trim()))
+
+    suspend fun supprimerObjectif(id: Long) = dao.supprimerObjectif(id)
+
+    suspend fun terminerVisionBoard() = dao.enregistrerReglage(ReglageEntity(CLE_VISION_BOARD, "1"))
+
     // ---- Budgets & réglages ----
 
     suspend fun definirBudget(categorieId: Long, plafond: Long?) {
@@ -123,24 +151,25 @@ class FinancesRepository(private val dao: FinancesDao) {
         if (dao.nombreCategories() > 0) return@withLock
         dao.insererCategories(
             listOf(
-                CategorieEntity(nom = "Alimentation", emoji = "🛒", couleur = 0, type = TypeFlux.DEPENSE),
-                CategorieEntity(nom = "Logement", emoji = "🏠", couleur = 1, type = TypeFlux.DEPENSE),
-                CategorieEntity(nom = "Transport", emoji = "🚌", couleur = 2, type = TypeFlux.DEPENSE),
-                CategorieEntity(nom = "Factures", emoji = "💡", couleur = 3, type = TypeFlux.DEPENSE),
-                CategorieEntity(nom = "Loisirs", emoji = "🎉", couleur = 4, type = TypeFlux.DEPENSE),
-                CategorieEntity(nom = "Santé", emoji = "💊", couleur = 5, type = TypeFlux.DEPENSE),
-                CategorieEntity(nom = "Shopping", emoji = "🛍️", couleur = 6, type = TypeFlux.DEPENSE),
-                CategorieEntity(nom = "Autres dépenses", emoji = "📦", couleur = -1, type = TypeFlux.DEPENSE),
-                CategorieEntity(nom = "Salaire", emoji = "💼", couleur = 0, type = TypeFlux.REVENU),
-                CategorieEntity(nom = "Activité annexe", emoji = "💻", couleur = 1, type = TypeFlux.REVENU),
-                CategorieEntity(nom = "Cadeaux", emoji = "🎁", couleur = 2, type = TypeFlux.REVENU),
-                CategorieEntity(nom = "Autres revenus", emoji = "💰", couleur = -1, type = TypeFlux.REVENU),
+                CategorieEntity(nom = getString(Res.string.categorie_defaut_alimentation), icone = Icone.COURSES.name, couleur = 0, type = TypeFlux.DEPENSE),
+                CategorieEntity(nom = getString(Res.string.categorie_defaut_logement), icone = Icone.MAISON.name, couleur = 1, type = TypeFlux.DEPENSE),
+                CategorieEntity(nom = getString(Res.string.categorie_defaut_transport), icone = Icone.BUS.name, couleur = 2, type = TypeFlux.DEPENSE),
+                CategorieEntity(nom = getString(Res.string.categorie_defaut_factures), icone = Icone.ENERGIE.name, couleur = 3, type = TypeFlux.DEPENSE),
+                CategorieEntity(nom = getString(Res.string.categorie_defaut_loisirs), icone = Icone.FETE.name, couleur = 4, type = TypeFlux.DEPENSE),
+                CategorieEntity(nom = getString(Res.string.categorie_defaut_sante), icone = Icone.SANTE.name, couleur = 5, type = TypeFlux.DEPENSE),
+                CategorieEntity(nom = getString(Res.string.categorie_defaut_shopping), icone = Icone.SHOPPING.name, couleur = 6, type = TypeFlux.DEPENSE),
+                CategorieEntity(nom = getString(Res.string.categorie_defaut_autres_depenses), icone = Icone.DIVERS.name, couleur = -1, type = TypeFlux.DEPENSE),
+                CategorieEntity(nom = getString(Res.string.categorie_defaut_salaire), icone = Icone.TRAVAIL.name, couleur = 0, type = TypeFlux.REVENU),
+                CategorieEntity(nom = getString(Res.string.categorie_defaut_activite_annexe), icone = Icone.ORDINATEUR.name, couleur = 1, type = TypeFlux.REVENU),
+                CategorieEntity(nom = getString(Res.string.categorie_defaut_cadeaux), icone = Icone.CADEAU.name, couleur = 2, type = TypeFlux.REVENU),
+                CategorieEntity(nom = getString(Res.string.categorie_defaut_autres_revenus), icone = Icone.EPARGNE.name, couleur = -1, type = TypeFlux.REVENU),
             )
         )
     }
 
     private companion object {
         const val CLE_DEVISE = "devise"
+        const val CLE_VISION_BOARD = "vision_board_fait"
     }
 }
 

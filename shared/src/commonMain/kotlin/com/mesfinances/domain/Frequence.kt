@@ -4,12 +4,15 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
 
-/** Rythme d'une opération récurrente. Le [code] est stocké en base : ne pas le modifier. */
-enum class Frequence(val code: Int, val libelle: String, val adjectif: String) {
-    HEBDOMADAIRE(0, "Chaque semaine", "hebdomadaire"),
-    MENSUELLE(1, "Chaque mois", "mensuelle"),
-    TRIMESTRIELLE(2, "Chaque trimestre", "trimestrielle"),
-    ANNUELLE(3, "Chaque année", "annuelle");
+/**
+ * Rythme d'une opération récurrente. Le [code] est stocké en base : ne pas le modifier.
+ * Le libellé affiché est fourni par l'UI (voir ui/Libelles.kt).
+ */
+enum class Frequence(val code: Int) {
+    HEBDOMADAIRE(0),
+    MENSUELLE(1),
+    TRIMESTRIELLE(2),
+    ANNUELLE(3);
 
     /**
      * Date de la n-ième échéance (n = 0 pour la première), calculée depuis la date de départ
@@ -37,9 +40,3 @@ enum class Frequence(val code: Int, val libelle: String, val adjectif: String) {
     }
 }
 
-/** Palette d'emojis proposés pour les catégories. */
-val EMOJIS_SUGGERES = listOf(
-    "🛒", "🏠", "🚌", "🚗", "⛽", "💡", "📱", "🌐", "🎉", "🍽️", "☕", "🍺",
-    "💊", "🏥", "🛍️", "👕", "💇", "🎓", "📚", "👶", "🐶", "✈️", "🏖️", "🎮",
-    "🎬", "🏋️", "🎁", "⛪", "🤝", "🏦", "💳", "📦", "💼", "💻", "💰", "📈",
-)

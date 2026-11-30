@@ -1,0 +1,246 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- ===== Commun ===== -->
+    <string name="action_enregistrer">Enregistrer</string>
+    <string name="action_annuler">Annuler</string>
+    <string name="action_supprimer">Supprimer</string>
+    <string name="action_retour">Retour</string>
+    <string name="action_ajouter">Ajouter</string>
+    <string name="action_voir">Voir</string>
+    <string name="action_gerer">Gérer</string>
+    <string name="action_tout_voir">Tout voir</string>
+    <string name="action_ok">OK</string>
+    <string name="action_compris">Compris</string>
+    <string name="action_retirer">Retirer</string>
+    <string name="action_nouvelle">Nouvelle</string>
+    <string name="action_plus_tard">Plus tard</string>
+    <string name="supprimer_element">Supprimer %1$s</string>
+    <string name="confirmer_suppression">Supprimer « %1$s » ?</string>
+    <string name="action_definitive">Cette action est définitive.</string>
+
+    <string name="type_depense">Dépense</string>
+    <string name="type_revenu">Revenu</string>
+    <string name="type_depenses">Dépenses</string>
+    <string name="type_revenus">Revenus</string>
+    <string name="champ_montant">Montant</string>
+    <string name="champ_categorie">Catégorie</string>
+    <string name="champ_icone">Icône</string>
+    <string name="total">Total</string>
+    <string name="erreur_montant">Saisissez un montant valide.</string>
+    <string name="erreur_categorie">Choisissez une catégorie.</string>
+
+    <!-- ===== Navigation ===== -->
+    <string name="onglet_accueil">Accueil</string>
+    <string name="onglet_operations">Opérations</string>
+    <string name="onglet_budgets">Budgets</string>
+    <string name="onglet_stats">Stats</string>
+
+    <!-- ===== Dates ===== -->
+    <string-array name="noms_mois">
+        <item>Janvier</item>
+        <item>Février</item>
+        <item>Mars</item>
+        <item>Avril</item>
+        <item>Mai</item>
+        <item>Juin</item>
+        <item>Juillet</item>
+        <item>Août</item>
+        <item>Septembre</item>
+        <item>Octobre</item>
+        <item>Novembre</item>
+        <item>Décembre</item>
+    </string-array>
+    <string-array name="jours_semaine">
+        <item>lundi</item>
+        <item>mardi</item>
+        <item>mercredi</item>
+        <item>jeudi</item>
+        <item>vendredi</item>
+        <item>samedi</item>
+        <item>dimanche</item>
+    </string-array>
+    <string name="date_aujourdhui">aujourd\'hui</string>
+    <string name="date_hier">hier</string>
+    <string name="mois_precedent">Mois précédent</string>
+    <string name="mois_suivant">Mois suivant</string>
+
+    <!-- ===== Devises ===== -->
+    <string name="devise_eur">Euro</string>
+    <string name="devise_xaf">Franc CFA (CEMAC)</string>
+    <string name="devise_xof">Franc CFA (UEMOA)</string>
+    <string name="devise_usd">Dollar américain</string>
+    <string name="devise_cad">Dollar canadien</string>
+    <string name="devise_chf">Franc suisse</string>
+
+    <!-- ===== Fréquences ===== -->
+    <string name="frequence_hebdomadaire">Chaque semaine</string>
+    <string name="frequence_mensuelle">Chaque mois</string>
+    <string name="frequence_trimestrielle">Chaque trimestre</string>
+    <string name="frequence_annuelle">Chaque année</string>
+
+    <!-- ===== Horizons du vision board ===== -->
+    <string name="horizon_court">Court terme</string>
+    <string name="horizon_moyen">Moyen terme</string>
+    <string name="horizon_long">Long terme</string>
+    <string name="horizon_court_duree">Moins de 2 ans</string>
+    <string name="horizon_moyen_duree">De 2 à 5 ans</string>
+    <string name="horizon_long_duree">Plus de 5 ans</string>
+    <string name="horizon_court_exemple">Acheter une voiture</string>
+    <string name="horizon_moyen_exemple">Acheter une maison, faire le voyage de mes rêves</string>
+    <string name="horizon_long_exemple">Financer la rénovation de la maison</string>
+
+    <!-- ===== Catégories par défaut ===== -->
+    <string name="categorie_defaut_alimentation">Alimentation</string>
+    <string name="categorie_defaut_logement">Logement</string>
+    <string name="categorie_defaut_transport">Transport</string>
+    <string name="categorie_defaut_factures">Factures</string>
+    <string name="categorie_defaut_loisirs">Loisirs</string>
+    <string name="categorie_defaut_sante">Santé</string>
+    <string name="categorie_defaut_shopping">Shopping</string>
+    <string name="categorie_defaut_autres_depenses">Autres dépenses</string>
+    <string name="categorie_defaut_salaire">Salaire</string>
+    <string name="categorie_defaut_activite_annexe">Activité annexe</string>
+    <string name="categorie_defaut_cadeaux">Cadeaux</string>
+    <string name="categorie_defaut_autres_revenus">Autres revenus</string>
+
+    <!-- ===== Accueil ===== -->
+    <string name="accueil_titre">Mes finances</string>
+    <string name="accueil_solde_total">Solde total</string>
+    <string name="accueil_bilan_mois">Bilan du mois</string>
+    <string name="accueil_objectifs">Mes objectifs</string>
+    <string name="accueil_objectifs_vide">Notez vos projets (voiture, maison, voyage…) pour garder le cap sur ce qui compte pour vous.</string>
+    <plurals name="accueil_nombre_objectifs">
+        <item quantity="one">%1$d objectif</item>
+        <item quantity="other">%1$d objectifs</item>
+    </plurals>
+    <string name="accueil_a_venir">À venir</string>
+    <string name="accueil_a_venir_vide">Ajoutez votre loyer, votre salaire ou vos abonnements : ils seront enregistrés automatiquement à chaque échéance.</string>
+    <string name="accueil_dernieres_operations">Dernières opérations</string>
+    <string name="accueil_vide_titre">Aucune opération ce mois-ci</string>
+    <string name="accueil_vide_detail">Ajoutez une dépense ou un revenu pour commencer.</string>
+    <string name="echeance_aujourdhui">Aujourd\'hui</string>
+    <string name="echeance_demain">Demain</string>
+    <plurals name="echeance_dans_jours">
+        <item quantity="one">Dans %1$d jour</item>
+        <item quantity="other">Dans %1$d jours</item>
+    </plurals>
+
+    <!-- ===== Opérations ===== -->
+    <string name="operations_titre">Opérations</string>
+    <string name="operations_ajouter">Ajouter une opération</string>
+    <string name="operations_vide_titre">Rien à afficher</string>
+    <string name="operations_vide_detail">Aucune opération pour ce mois et ce filtre.</string>
+    <string name="filtre_tout">Tout</string>
+
+    <!-- ===== Budgets ===== -->
+    <string name="budgets_titre">Budgets</string>
+    <string name="budgets_du_mois">Budget du mois</string>
+    <string name="budgets_consommation">%1$s / %2$s</string>
+    <string name="budgets_reste">Il reste %1$s</string>
+    <string name="budgets_depassement">Dépassement de %1$s</string>
+    <string name="budgets_aide">Touchez une catégorie pour définir son plafond mensuel.</string>
+    <string name="budgets_sans_plafond">Pas de plafond · %1$s dépensés</string>
+    <string name="budgets_depense_sur_plafond">%1$s sur %2$s</string>
+    <string name="budgets_depasse">Dépassé</string>
+    <string name="budgets_pourcentage">%1$d %</string>
+    <string name="budgets_plafond_mensuel">Plafond mensuel</string>
+
+    <!-- ===== Statistiques ===== -->
+    <string name="stats_titre">Statistiques</string>
+    <string name="stats_vide_titre">Pas encore de données</string>
+    <string name="stats_vide_detail">Les statistiques apparaîtront dès votre première opération du mois.</string>
+    <string name="stats_repartition">Répartition par catégorie</string>
+
+    <!-- ===== Catégories ===== -->
+    <string name="categories_titre">Catégories</string>
+    <string name="categories_nouvelle">Nouvelle catégorie</string>
+    <string name="categories_non_utilisee">Non utilisée</string>
+    <plurals name="categories_utilisations">
+        <item quantity="one">%1$d utilisation</item>
+        <item quantity="other">%1$d utilisations</item>
+    </plurals>
+    <string name="categories_utilisee_detail">Cette catégorie est utilisée %1$d fois (opérations ou récurrences). Réaffectez-les à une autre catégorie avant de la supprimer.</string>
+    <string name="categories_budget_supprime">Son éventuel budget sera aussi supprimé.</string>
+    <string name="categories_supprimee">« %1$s » supprimée</string>
+    <string name="categories_suppression_impossible">« %1$s » est utilisée : modifiez d\'abord les opérations concernées</string>
+    <string name="categorie_modifier">Modifier la catégorie</string>
+    <string name="categorie_nouvelle_revenu">Nouvelle catégorie de revenu</string>
+    <string name="categorie_nouvelle_depense">Nouvelle catégorie de dépense</string>
+    <string name="categorie_nom">Nom</string>
+    <string name="categorie_nom_existe">Ce nom existe déjà</string>
+    <string name="categorie_couleur">Couleur</string>
+    <string-array name="noms_couleurs">
+        <item>Bleu</item>
+        <item>Orange</item>
+        <item>Turquoise</item>
+        <item>Jaune</item>
+        <item>Rose</item>
+        <item>Vert</item>
+        <item>Violet</item>
+        <item>Rouge</item>
+    </string-array>
+    <string name="couleur_gris">Gris</string>
+
+    <!-- ===== Édition d'une opération ===== -->
+    <string name="edition_modifier">Modifier l\'opération</string>
+    <string name="edition_nouvelle_recurrence">Nouvelle récurrence</string>
+    <string name="edition_nouvelle_operation">Nouvelle opération</string>
+    <string name="edition_generee_titre">Générée par une opération récurrente</string>
+    <string name="edition_generee_detail">Les changements faits ici ne concernent que cette échéance.</string>
+    <string name="edition_gerer_recurrence">Gérer la récurrence</string>
+    <string name="edition_premiere_echeance">Première échéance : %1$s</string>
+    <string name="edition_repeter">Répéter</string>
+    <string name="edition_une_seule_fois">Une seule fois</string>
+    <string name="edition_aide_rattrapage">Les échéances jusqu\'à aujourd\'hui seront ajoutées tout de suite, puis automatiquement %1$s.</string>
+    <string name="edition_aide_future">Rien n\'est ajouté avant le %1$s, puis l\'opération reviendra %2$s.</string>
+    <string name="edition_libelle_recurrence">Libellé (ex. Loyer, Salaire)</string>
+    <string name="edition_note">Note (facultatif)</string>
+    <string name="edition_creer_recurrence">Créer la récurrence</string>
+    <string name="edition_supprimer_titre">Supprimer cette opération ?</string>
+    <string name="edition_supprimer_echeance">Seule cette échéance sera supprimée ; la récurrence continue.</string>
+
+    <!-- ===== Opérations récurrentes ===== -->
+    <string name="recurrences_titre">Opérations récurrentes</string>
+    <string name="recurrences_vide_titre">Aucune opération récurrente</string>
+    <string name="recurrences_vide_detail">Loyer, salaire, abonnements… Créez-les une fois, elles s\'ajouteront toutes seules à chaque échéance.</string>
+    <string name="recurrences_revenus_fixes">Revenus fixes / mois</string>
+    <string name="recurrences_charges_fixes">Charges fixes / mois</string>
+    <string name="recurrences_prochaine">Prochaine : %1$s</string>
+    <string name="recurrence_titre">Opération récurrente</string>
+    <string name="recurrence_active">Active</string>
+    <string name="recurrence_en_pause">En pause</string>
+    <plurals name="recurrence_depuis">
+        <item quantity="one">Depuis le %1$s · %2$d échéance enregistrée</item>
+        <item quantity="other">Depuis le %1$s · %2$d échéances enregistrées</item>
+    </plurals>
+    <string name="recurrence_prochaines">Prochaines : %1$s</string>
+    <string name="recurrence_libelle">Libellé (ex. Loyer, Netflix)</string>
+    <string name="recurrence_aide_modification">Les modifications s\'appliquent aux prochaines échéances. Les opérations déjà enregistrées ne changent pas.</string>
+    <string name="recurrence_supprimer_titre">Supprimer cette récurrence ?</string>
+    <string name="recurrence_supprimer_detail">Plus aucune échéance ne sera ajoutée. Les opérations déjà enregistrées sont conservées.</string>
+
+    <!-- ===== Réglages ===== -->
+    <string name="reglages_titre">Réglages</string>
+    <string name="reglages_vision_board_detail">Vos objectifs à court, moyen et long terme</string>
+    <string name="reglages_categories_detail">Créer, renommer ou supprimer vos catégories</string>
+    <string name="reglages_recurrences_detail">Loyer, salaire, abonnements…</string>
+    <string name="reglages_devise">Devise</string>
+    <string name="reglages_devise_aide">Le changement de devise modifie seulement l\'affichage : les montants ne sont pas convertis.</string>
+    <string name="reglages_donnees_locales">Vos données restent sur cet appareil.</string>
+
+    <!-- ===== Vision board ===== -->
+    <string name="visionboard_titre">Mon vision board</string>
+    <string name="visionboard_commencer">C\'est parti</string>
+    <string name="visionboard_bienvenue">Bienvenue !</string>
+    <string name="visionboard_intro">Quels sont vos projets ? Notez ce que vous voulez financer, à court, moyen et long terme. Vous pourrez compléter votre vision board à tout moment.</string>
+    <string name="visionboard_exemple">Par exemple : %1$s.</string>
+    <string name="visionboard_ajouter">Ajouter un objectif</string>
+    <string name="visionboard_montant_vise">Objectif : %1$s</string>
+    <string name="objectif_nouveau">Nouvel objectif</string>
+    <string name="objectif_modifier">Modifier l\'objectif</string>
+    <string name="objectif_titre">Mon objectif</string>
+    <string name="objectif_echeance">Échéance</string>
+    <string name="objectif_montant">Montant visé (facultatif)</string>
+    <string name="objectif_montant_invalide">Montant invalide</string>
+</resources>

@@ -10,12 +10,17 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Block
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -37,11 +42,28 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mesfinances.domain.Devise
+import com.mesfinances.resources.Res
+import com.mesfinances.resources.action_annuler
+import com.mesfinances.resources.action_enregistrer
+import com.mesfinances.resources.action_retirer
+import com.mesfinances.resources.budgets_aide
+import com.mesfinances.resources.budgets_consommation
+import com.mesfinances.resources.budgets_depasse
+import com.mesfinances.resources.budgets_depassement
+import com.mesfinances.resources.budgets_depense_sur_plafond
+import com.mesfinances.resources.budgets_du_mois
+import com.mesfinances.resources.budgets_plafond_mensuel
+import com.mesfinances.resources.budgets_pourcentage
+import com.mesfinances.resources.budgets_reste
+import com.mesfinances.resources.budgets_sans_plafond
+import com.mesfinances.resources.budgets_titre
 import com.mesfinances.ui.components.Carte
 import com.mesfinances.ui.components.Libelle
 import com.mesfinances.ui.components.PastilleCategorie
 import com.mesfinances.ui.components.SelecteurMois
 import com.mesfinances.ui.theme.LocalPalette
+import com.mesfinances.ui.vecteurIcone
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -54,7 +76,7 @@ fun EcranBudgets(vm: BudgetsViewModel = koinViewModel()) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Budgets") },
+                title = { Text(stringResource(Res.string.budgets_titre)) },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
             )
         },
@@ -70,15 +92,16 @@ fun EcranBudgets(vm: BudgetsViewModel = koinViewModel()) {
                 item {
                     Carte {
                         Column {
-                            Libelle("Budget du mois")
+                            Libelle(stringResource(Res.string.budgets_du_mois))
                             Text(
-                                "${e.devise.formater(e.totalDepenseBudgete)} / ${e.devise.formater(e.totalPlafond)}",
+                                stringResource(Res.string.budgets_consommation, e.devise.formater(e.totalDepenseBudgete), e.devise.formater(e.totalPlafond)),
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.SemiBold,
                             )
                             val reste = e.totalPlafond - e.totalDepenseBudgete
                             Text(
-                                if (reste >= 0) "Il reste ${e.devise.formater(reste)}" else "Dépassement de ${e.devise.formater(-reste)}",
+                                if (reste >= 0) stringResource(Res.string.budgets_reste, e.devise.formater(reste))
+                                else stringResource(Res.string.budgets_depassement, e.devise.formater(-reste)),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = if (reste >= 0) MaterialTheme.colorScheme.onSurfaceVariant else palette.critique,
                             )
@@ -88,7 +111,7 @@ fun EcranBudgets(vm: BudgetsViewModel = koinViewModel()) {
             }
             item {
                 Text(
-                    "Touchez une catégorie pour définir son plafond mensuel.",
+                    stringResource(Res.string.budgets_aide),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -97,23 +120,33 @@ fun EcranBudgets(vm: BudgetsViewModel = koinViewModel()) {
                 Carte(Modifier.clickable { edition = l }) {
                     Column {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            PastilleCategorie(l.categorie.emoji, l.categorie.couleur, 36.dp)
+                            PastilleCategorie(l.categorie.icone, l.categorie.couleur, 36.dp)
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(l.categorie.nom, style = MaterialTheme.typography.bodyLarge)
                                 Text(
-                                    if (l.plafond == null) "Pas de plafond · ${e.devise.formater(l.depense)} dépensés"
-                                    else "${e.devise.formater(l.depense)} sur ${e.devise.formater(l.plafond)}",
+                                    if (l.plafond == null) stringResource(Res.string.budgets_sans_plafond, e.devise.formater(l.depense))
+                                    else stringResource(Res.string.budgets_depense_sur_plafond, e.devise.formater(l.depense), e.devise.formater(l.plafond)),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
                             if (l.plafond != null) {
-                                val statut = when {
-                                    l.ratio > 1f -> "⛔ Dépassé"
-                                    l.ratio >= 0.8f -> "⚠️ ${(l.ratio * 100).toInt()} %"
-                                    else -> "${(l.ratio * 100).toInt()} %"
+                                val alerte = when {
+                                    l.ratio > 1f -> Icons.Filled.Block
+                                    l.ratio >= 0.8f -> Icons.Filled.Warning
+                                    else -> null
                                 }
+                                alerte?.let {
+                                    Icon(
+                                        it,
+                                        contentDescription = null,
+                                        tint = if (l.ratio > 1f) palette.critique else palette.alerte,
+                                        modifier = Modifier.padding(end = 4.dp).size(18.dp),
+                                    )
+                                }
+                                val statut = if (l.ratio > 1f) stringResource(Res.string.budgets_depasse)
+                                else stringResource(Res.string.budgets_pourcentage, (l.ratio * 100).toInt())
                                 Text(statut, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                             }
                         }
@@ -143,25 +176,26 @@ fun EcranBudgets(vm: BudgetsViewModel = koinViewModel()) {
         var saisie by remember(l) { mutableStateOf(l.plafond?.let { Devise.versSaisie(it, e.devise) } ?: "") }
         AlertDialog(
             onDismissRequest = { edition = null },
-            title = { Text("${l.categorie.emoji} ${l.categorie.nom}") },
+            icon = { Icon(vecteurIcone(l.categorie.icone), contentDescription = null) },
+            title = { Text(l.categorie.nom) },
             text = {
                 OutlinedTextField(
                     value = saisie,
                     onValueChange = { v -> saisie = v.filter { it.isDigit() || it == ',' || it == '.' } },
-                    label = { Text("Plafond mensuel") },
+                    label = { Text(stringResource(Res.string.budgets_plafond_mensuel)) },
                     suffix = { Text(e.devise.symbole) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 )
             },
             confirmButton = {
-                TextButton(onClick = { vm.definir(l.categorie.id, saisie); edition = null }) { Text("Enregistrer") }
+                TextButton(onClick = { vm.definir(l.categorie.id, saisie); edition = null }) { Text(stringResource(Res.string.action_enregistrer)) }
             },
             dismissButton = {
                 if (l.plafond != null) {
-                    TextButton(onClick = { vm.definir(l.categorie.id, ""); edition = null }) { Text("Retirer") }
+                    TextButton(onClick = { vm.definir(l.categorie.id, ""); edition = null }) { Text(stringResource(Res.string.action_retirer)) }
                 } else {
-                    TextButton(onClick = { edition = null }) { Text("Annuler") }
+                    TextButton(onClick = { edition = null }) { Text(stringResource(Res.string.action_annuler)) }
                 }
             },
         )

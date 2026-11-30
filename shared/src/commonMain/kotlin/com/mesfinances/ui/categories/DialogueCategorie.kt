@@ -39,11 +39,25 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.mesfinances.data.CategorieEntity
 import com.mesfinances.data.TypeFlux
-import com.mesfinances.domain.EMOJIS_SUGGERES
+import com.mesfinances.domain.ICONES_CATEGORIES
+import com.mesfinances.domain.Icone
+import com.mesfinances.resources.Res
+import com.mesfinances.resources.action_annuler
+import com.mesfinances.resources.action_enregistrer
+import com.mesfinances.resources.categorie_couleur
+import com.mesfinances.resources.categorie_modifier
+import com.mesfinances.resources.categorie_nom
+import com.mesfinances.resources.categorie_nom_existe
+import com.mesfinances.resources.categorie_nouvelle_depense
+import com.mesfinances.resources.categorie_nouvelle_revenu
+import com.mesfinances.resources.champ_icone
+import com.mesfinances.resources.couleur_gris
+import com.mesfinances.resources.noms_couleurs
 import com.mesfinances.ui.components.PastilleCategorie
 import com.mesfinances.ui.theme.LocalPalette
-
-private val NOMS_COULEURS = listOf("Bleu", "Orange", "Turquoise", "Jaune", "Rose", "Vert", "Violet", "Rouge")
+import com.mesfinances.ui.vecteur
+import org.jetbrains.compose.resources.stringArrayResource
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Création ou modification d'une catégorie.
@@ -59,8 +73,10 @@ fun DialogueCategorie(
     onAnnuler: () -> Unit,
 ) {
     val palette = LocalPalette.current
+    val nomsCouleurs = stringArrayResource(Res.array.noms_couleurs)
+    val gris = stringResource(Res.string.couleur_gris)
     var nom by remember { mutableStateOf(categorie?.nom ?: "") }
-    var emoji by remember { mutableStateOf(categorie?.emoji ?: EMOJIS_SUGGERES.first()) }
+    var icone by remember { mutableStateOf(categorie?.let { Icone.depuis(it.icone) } ?: ICONES_CATEGORIES.first()) }
     var couleur by remember { mutableStateOf(categorie?.couleur ?: 0) }
 
     val nomPropre = nom.trim()
@@ -74,9 +90,9 @@ fun DialogueCategorie(
         title = {
             Text(
                 when {
-                    categorie != null -> "Modifier la catégorie"
-                    type == TypeFlux.REVENU -> "Nouvelle catégorie de revenu"
-                    else -> "Nouvelle catégorie de dépense"
+                    categorie != null -> stringResource(Res.string.categorie_modifier)
+                    type == TypeFlux.REVENU -> stringResource(Res.string.categorie_nouvelle_revenu)
+                    else -> stringResource(Res.string.categorie_nouvelle_depense)
                 }
             )
         },
@@ -86,24 +102,24 @@ fun DialogueCategorie(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    PastilleCategorie(emoji, couleur, 48.dp)
+                    PastilleCategorie(icone.name, couleur, 48.dp)
                     Spacer(Modifier.width(12.dp))
                     OutlinedTextField(
                         value = nom,
                         onValueChange = { nom = it.take(30) },
-                        label = { Text("Nom") },
+                        label = { Text(stringResource(Res.string.categorie_nom)) },
                         singleLine = true,
                         isError = doublon,
                         supportingText = if (doublon) {
-                            { Text("Ce nom existe déjà") }
+                            { Text(stringResource(Res.string.categorie_nom_existe)) }
                         } else null,
                     )
                 }
 
-                Text("Icône", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(Res.string.champ_icone), style = MaterialTheme.typography.titleSmall)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    EMOJIS_SUGGERES.forEach { e ->
-                        val choisi = e == emoji
+                    ICONES_CATEGORIES.forEach { e ->
+                        val choisi = e == icone
                         Box(
                             Modifier
                                 .size(40.dp)
@@ -111,14 +127,14 @@ fun DialogueCategorie(
                                     if (choisi) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
                                     RoundedCornerShape(10.dp),
                                 )
-                                .clickable { emoji = e }
+                                .clickable { icone = e }
                                 .semantics { selected = choisi },
                             contentAlignment = Alignment.Center,
-                        ) { Text(e, style = MaterialTheme.typography.titleMedium) }
+                        ) { Icon(e.vecteur, contentDescription = null) }
                     }
                 }
 
-                Text("Couleur", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(Res.string.categorie_couleur), style = MaterialTheme.typography.titleSmall)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     (palette.series.indices.toList() + -1).forEach { i ->
                         val choisi = i == couleur
@@ -132,7 +148,7 @@ fun DialogueCategorie(
                                 )
                                 .clickable { couleur = i }
                                 .semantics {
-                                    contentDescription = NOMS_COULEURS.getOrElse(i) { "Gris" }
+                                    contentDescription = nomsCouleurs.getOrElse(i) { gris }
                                     selected = choisi
                                 },
                             contentAlignment = Alignment.Center,
@@ -151,15 +167,15 @@ fun DialogueCategorie(
                         CategorieEntity(
                             id = categorie?.id ?: 0,
                             nom = nomPropre,
-                            emoji = emoji,
+                            icone = icone.name,
                             couleur = couleur,
                             type = categorie?.type ?: type,
                         )
                     )
                 },
-            ) { Text("Enregistrer") }
+            ) { Text(stringResource(Res.string.action_enregistrer)) }
         },
-        dismissButton = { TextButton(onClick = onAnnuler) { Text("Annuler") } },
+        dismissButton = { TextButton(onClick = onAnnuler) { Text(stringResource(Res.string.action_annuler)) } },
         modifier = Modifier.fillMaxWidth(),
     )
 }

@@ -5,6 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.mesfinances.data.CategorieEntity
 import com.mesfinances.data.CategorieUtilisation
 import com.mesfinances.data.FinancesRepository
+import com.mesfinances.resources.Res
+import com.mesfinances.resources.categories_suppression_impossible
+import com.mesfinances.resources.categories_supprimee
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -16,7 +19,7 @@ class CategoriesViewModel(private val repo: FinancesRepository) : ViewModel() {
     val categories: StateFlow<List<CategorieUtilisation>> =
         repo.categoriesAvecUtilisation.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    private val _messages = Channel<String>(Channel.BUFFERED)
+    private val _messages = Channel<MessageCategorie>(Channel.BUFFERED)
     val messages = _messages.receiveAsFlow()
 
     fun enregistrer(c: CategorieEntity) {
@@ -25,8 +28,8 @@ class CategoriesViewModel(private val repo: FinancesRepository) : ViewModel() {
 
     fun supprimer(c: CategorieUtilisation) {
         viewModelScope.launch {
-            if (repo.supprimerCategorie(c.id)) _messages.send("« ${c.nom} » supprimée")
-            else _messages.send("« ${c.nom} » est utilisée : modifiez d'abord les opérations concernées")
+            if (repo.supprimerCategorie(c.id)) _messages.send(MessageCategorie(Res.string.categories_supprimee, c.nom))
+            else _messages.send(MessageCategorie(Res.string.categories_suppression_impossible, c.nom))
         }
     }
 }

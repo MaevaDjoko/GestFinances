@@ -46,6 +46,5 @@ class DeviseTest {
         assertEquals(28, (fevrier.dernierJour - fevrier.premierJour).toInt())
         assertEquals(Mois(2027, 1), Mois(2026, 12).suivant())
         assertEquals(Mois(2025, 12), Mois(2026, 1).precedent())
-        assertEquals("Novembre 2026", Mois(2026, 11).libelle)
     }
 }

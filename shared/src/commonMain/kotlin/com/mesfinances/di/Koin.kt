@@ -12,6 +12,7 @@ import com.mesfinances.ui.edition.EditionViewModel
 import com.mesfinances.ui.reglages.ReglagesViewModel
 import com.mesfinances.ui.stats.StatsViewModel
 import com.mesfinances.ui.transactions.TransactionsViewModel
+import com.mesfinances.ui.visionboard.VisionBoardViewModel
 import org.koin.core.context.startKoin
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModelOf
@@ -34,6 +35,7 @@ val moduleCommun = module {
     viewModelOf(::CategoriesViewModel)
     viewModelOf(::RecurrencesViewModel)
     viewModelOf(::EditionRecurrenceViewModel)
+    viewModelOf(::VisionBoardViewModel)
 }
 
 fun initKoin(config: KoinAppDeclaration? = null) {

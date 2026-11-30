@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.mesfinances.data.CategorieEntity
 import com.mesfinances.data.FinancesRepository
 import com.mesfinances.domain.Devise
+import com.mesfinances.resources.Res
+import com.mesfinances.resources.erreur_montant
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -53,7 +55,7 @@ class EditionRecurrenceViewModel(private val repo: FinancesRepository) : ViewMod
         val r = e.recurrence ?: return
         val centimes = Devise.lireMontant(e.montant)
         if (centimes == null) {
-            _etat.update { it.copy(erreur = "Saisissez un montant valide.") }
+            _etat.update { it.copy(erreur = Res.string.erreur_montant) }
             return
         }
         viewModelScope.launch {

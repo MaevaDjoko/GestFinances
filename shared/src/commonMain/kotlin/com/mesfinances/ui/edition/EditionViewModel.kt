@@ -8,6 +8,9 @@ import com.mesfinances.data.RecurrenceEntity
 import com.mesfinances.data.TransactionEntity
 import com.mesfinances.domain.Devise
 import com.mesfinances.domain.Frequence
+import com.mesfinances.resources.Res
+import com.mesfinances.resources.erreur_categorie
+import com.mesfinances.resources.erreur_montant
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -69,8 +72,8 @@ class EditionViewModel(private val repo: FinancesRepository) : ViewModel() {
         val e = _etat.value
         val centimes = Devise.lireMontant(e.montant)
         val erreur = when {
-            centimes == null -> "Saisissez un montant valide."
-            e.categorieId == null -> "Choisissez une catégorie."
+            centimes == null -> Res.string.erreur_montant
+            e.categorieId == null -> Res.string.erreur_categorie
             else -> null
         }
         if (erreur != null) {

@@ -14,6 +14,7 @@ kotlin {
         compileSdk = 37
         minSdk = 26
         withHostTest {}
+        androidResources { enable = true }
     }
 
     listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
@@ -34,6 +35,8 @@ kotlin {
             implementation(libs.compose.ui)
             implementation(libs.compose.material3)
             implementation(libs.compose.material.icons.core)
+            implementation(libs.compose.material.icons.extended)
+            implementation(libs.compose.components.resources)
             implementation(libs.compose.ui.tooling.preview)
             implementation(libs.lifecycle.viewmodel.compose)
             implementation(libs.lifecycle.runtime.compose)
@@ -54,7 +57,17 @@ kotlin {
         commonTest.dependencies {
             implementation(libs.kotlin.test)
         }
+        // Les tests Android tournent sur la JVM du PC : il leur faut le SQLite natif de bureau.
+        getByName("androidHostTest").dependencies {
+            implementation(libs.sqlite.bundled.jvm)
+        }
     }
+}
+
+compose.resources {
+    publicResClass = false
+    packageOfResClass = "com.mesfinances.resources"
+    generateResClass = always
 }
 
 room {

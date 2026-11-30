@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -21,10 +23,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mesfinances.data.TypeFlux
+import com.mesfinances.resources.Res
+import com.mesfinances.resources.stats_titre
+import com.mesfinances.resources.stats_vide_detail
+import com.mesfinances.resources.stats_vide_titre
+import com.mesfinances.resources.type_depenses
+import com.mesfinances.resources.type_revenus
 import com.mesfinances.ui.components.AnneauRepartition
 import com.mesfinances.ui.components.Carte
 import com.mesfinances.ui.components.EtatVide
 import com.mesfinances.ui.components.SelecteurMois
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -34,7 +43,7 @@ fun EcranStats(vm: StatsViewModel = koinViewModel()) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Statistiques") },
+                title = { Text(stringResource(Res.string.stats_titre)) },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
             )
         },
@@ -48,18 +57,18 @@ fun EcranStats(vm: StatsViewModel = koinViewModel()) {
             item { SelecteurMois(e.mois, vm::moisPrecedent, vm::moisSuivant) }
             item {
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    listOf(TypeFlux.DEPENSE to "Dépenses", TypeFlux.REVENU to "Revenus").forEachIndexed { i, (t, libelle) ->
+                    listOf(TypeFlux.DEPENSE to Res.string.type_depenses, TypeFlux.REVENU to Res.string.type_revenus).forEachIndexed { i, (t, libelle) ->
                         SegmentedButton(
                             selected = e.type == t,
                             onClick = { vm.type(t) },
                             shape = SegmentedButtonDefaults.itemShape(i, 2),
-                        ) { Text(libelle) }
+                        ) { Text(stringResource(libelle)) }
                     }
                 }
             }
             item {
                 if (e.totaux.isEmpty()) {
-                    EtatVide("📊", "Pas encore de données", "Les statistiques apparaîtront dès votre première opération du mois.")
+                    EtatVide(Icons.Outlined.BarChart, stringResource(Res.string.stats_vide_titre), stringResource(Res.string.stats_vide_detail))
                 } else {
                     Carte {
                         AnneauRepartition(e.totaux, e.devise)

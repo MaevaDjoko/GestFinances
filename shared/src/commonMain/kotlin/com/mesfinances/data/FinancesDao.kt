@@ -17,7 +17,7 @@ interface FinancesDao {
 
     @Query(
         """
-        SELECT c.id, c.nom, c.emoji, c.couleur, c.type,
+        SELECT c.id, c.nom, c.icone, c.couleur, c.type,
                (SELECT COUNT(*) FROM transactions t WHERE t.categorieId = c.id)
              + (SELECT COUNT(*) FROM recurrences r WHERE r.categorieId = c.id) AS utilisations
         FROM categories c
@@ -50,7 +50,7 @@ interface FinancesDao {
     @Query(
         """
         SELECT t.id, t.montant, t.type, t.categorieId, t.note, t.jour, t.recurrenceId,
-               c.nom AS categorieNom, c.emoji AS categorieEmoji, c.couleur AS categorieCouleur
+               c.nom AS categorieNom, c.icone AS categorieIcone, c.couleur AS categorieCouleur
         FROM transactions t JOIN categories c ON c.id = t.categorieId
         WHERE t.jour BETWEEN :debut AND :fin
         ORDER BY t.jour DESC, t.id DESC
@@ -75,7 +75,7 @@ interface FinancesDao {
 
     @Query(
         """
-        SELECT c.id AS categorieId, c.nom, c.emoji, c.couleur, SUM(t.montant) AS total
+        SELECT c.id AS categorieId, c.nom, c.icone, c.couleur, SUM(t.montant) AS total
         FROM transactions t JOIN categories c ON c.id = t.categorieId
         WHERE t.type = :type AND t.jour BETWEEN :debut AND :fin
         GROUP BY c.id
@@ -88,7 +88,7 @@ interface FinancesDao {
     @Query(
         """
         SELECT r.id, r.montant, r.type, r.categorieId, r.note, r.frequence, r.depart, r.prochainRang, r.active,
-               c.nom AS categorieNom, c.emoji AS categorieEmoji, c.couleur AS categorieCouleur
+               c.nom AS categorieNom, c.icone AS categorieIcone, c.couleur AS categorieCouleur
         FROM recurrences r JOIN categories c ON c.id = r.categorieId
         ORDER BY r.active DESC, r.type DESC, r.montant DESC
         """
@@ -126,6 +126,16 @@ interface FinancesDao {
 
     @Query("DELETE FROM budgets WHERE categorieId = :categorieId")
     suspend fun supprimerBudget(categorieId: Long)
+
+    // ---- Vision board ----
+    @Query("SELECT * FROM objectifs ORDER BY horizon, id")
+    fun objectifs(): Flow<List<ObjectifEntity>>
+
+    @Upsert
+    suspend fun enregistrerObjectif(objectif: ObjectifEntity)
+
+    @Query("DELETE FROM objectifs WHERE id = :id")
+    suspend fun supprimerObjectif(id: Long)
 
     // ---- Réglages ----
     @Query("SELECT valeur FROM reglages WHERE cle = :cle")

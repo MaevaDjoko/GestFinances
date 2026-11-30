@@ -1,5 +1,6 @@
 package com.mesfinances.ui.accueil
 
+import com.mesfinances.data.ObjectifEntity
 import com.mesfinances.data.RecurrenceDetaillee
 import com.mesfinances.data.TransactionDetaillee
 import com.mesfinances.domain.Devise
@@ -14,4 +15,6 @@ data class EtatAccueil(
     val recentes: List<TransactionDetaillee> = emptyList(),
     /** Prochaines échéances récurrentes (3 au plus), triées par date. */
     val aVenir: List<RecurrenceDetaillee> = emptyList(),
+    /** Objectifs du vision board. */
+    val objectifs: List<ObjectifEntity> = emptyList(),
 )

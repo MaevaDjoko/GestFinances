@@ -10,6 +10,7 @@ sealed interface Route {
     @Serializable data object Reglages : Route
     @Serializable data object Categories : Route
     @Serializable data object Recurrences : Route
+    @Serializable data object VisionBoard : Route
 
     /**
      * [id] = -1 pour une nouvelle opération ; [type] = type proposé par défaut ;

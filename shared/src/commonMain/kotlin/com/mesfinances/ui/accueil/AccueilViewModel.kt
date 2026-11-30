@@ -33,6 +33,8 @@ class AccueilViewModel(repo: FinancesRepository, private val moisSelectionne: Mo
         )
     }.combine(repo.recurrences) { etat, recurrences ->
         etat.copy(aVenir = recurrences.filter { it.active }.sortedBy { it.prochaineEcheance }.take(3))
+    }.combine(repo.objectifs) { etat, objectifs ->
+        etat.copy(objectifs = objectifs)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), EtatAccueil())
 
     fun moisPrecedent() = moisSelectionne.precedent()

@@ -3,13 +3,14 @@ package com.mesfinances.domain
 import kotlin.math.abs
 import kotlin.math.roundToLong
 
-enum class Devise(val code: String, val symbole: String, val decimales: Int, val libelle: String) {
-    EUR("EUR", "€", 2, "Euro"),
-    XAF("XAF", "FCFA", 0, "Franc CFA (CEMAC)"),
-    XOF("XOF", "FCFA", 0, "Franc CFA (UEMOA)"),
-    USD("USD", "$", 2, "Dollar américain"),
-    CAD("CAD", "\$ CA", 2, "Dollar canadien"),
-    CHF("CHF", "CHF", 2, "Franc suisse");
+/** Le libellé affiché est fourni par l'UI (voir ui/Libelles.kt). */
+enum class Devise(val code: String, val symbole: String, val decimales: Int) {
+    EUR("EUR", "€", 2),
+    XAF("XAF", "FCFA", 0),
+    XOF("XOF", "FCFA", 0),
+    USD("USD", "$", 2),
+    CAD("CAD", "\$ CA", 2),
+    CHF("CHF", "CHF", 2);
 
     /** Formate un montant en centimes à la française : « 1 234,56 € », « 12 500 FCFA ». */
     fun formater(centimes: Long, signe: Boolean = false): String {

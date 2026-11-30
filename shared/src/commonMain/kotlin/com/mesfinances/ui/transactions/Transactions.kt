@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.outlined.Receipt
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
@@ -26,10 +27,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.mesfinances.domain.libelleJour
+import com.mesfinances.resources.Res
+import com.mesfinances.resources.operations_ajouter
+import com.mesfinances.resources.operations_titre
+import com.mesfinances.resources.operations_vide_detail
+import com.mesfinances.resources.operations_vide_titre
 import com.mesfinances.ui.components.EtatVide
 import com.mesfinances.ui.components.LigneTransaction
 import com.mesfinances.ui.components.SelecteurMois
+import com.mesfinances.ui.libelleJour
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -39,12 +46,12 @@ fun EcranTransactions(onAjouter: () -> Unit, onOuvrir: (Long) -> Unit, vm: Trans
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Opérations") },
+                title = { Text(stringResource(Res.string.operations_titre)) },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = onAjouter) { Icon(Icons.Filled.Add, contentDescription = "Ajouter une opération") }
+            FloatingActionButton(onClick = onAjouter) { Icon(Icons.Filled.Add, contentDescription = stringResource(Res.string.operations_ajouter)) }
         },
         containerColor = MaterialTheme.colorScheme.background,
     ) { marges ->
@@ -56,12 +63,12 @@ fun EcranTransactions(onAjouter: () -> Unit, onOuvrir: (Long) -> Unit, vm: Trans
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Filtre.entries.forEach { f ->
-                        FilterChip(selected = e.filtre == f, onClick = { vm.filtrer(f) }, label = { Text(f.libelle) })
+                        FilterChip(selected = e.filtre == f, onClick = { vm.filtrer(f) }, label = { Text(stringResource(f.libelle)) })
                     }
                 }
             }
             if (e.groupes.isEmpty()) {
-                item { EtatVide("🧾", "Rien à afficher", "Aucune opération pour ce mois et ce filtre.") }
+                item { EtatVide(Icons.Outlined.Receipt, stringResource(Res.string.operations_vide_titre), stringResource(Res.string.operations_vide_detail)) }
             }
             e.groupes.forEach { g ->
                 item(key = "j${g.jour}") {

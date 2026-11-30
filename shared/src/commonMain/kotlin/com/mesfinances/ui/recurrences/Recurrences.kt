@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
@@ -36,11 +37,23 @@ import com.mesfinances.data.TypeFlux
 import com.mesfinances.domain.Devise
 import com.mesfinances.domain.Frequence
 import com.mesfinances.domain.libelleDateCourte
+import com.mesfinances.resources.Res
+import com.mesfinances.resources.action_nouvelle
+import com.mesfinances.resources.action_retour
+import com.mesfinances.resources.recurrence_en_pause
+import com.mesfinances.resources.recurrences_charges_fixes
+import com.mesfinances.resources.recurrences_prochaine
+import com.mesfinances.resources.recurrences_revenus_fixes
+import com.mesfinances.resources.recurrences_titre
+import com.mesfinances.resources.recurrences_vide_detail
+import com.mesfinances.resources.recurrences_vide_titre
 import com.mesfinances.ui.components.Carte
 import com.mesfinances.ui.components.EtatVide
 import com.mesfinances.ui.components.Libelle
 import com.mesfinances.ui.components.PastilleCategorie
+import com.mesfinances.ui.libelle
 import com.mesfinances.ui.theme.LocalPalette
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -57,9 +70,9 @@ fun EcranRecurrences(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Opérations récurrentes") },
+                title = { Text(stringResource(Res.string.recurrences_titre)) },
                 navigationIcon = {
-                    IconButton(onClick = onRetour) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour") }
+                    IconButton(onClick = onRetour) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.action_retour)) }
                 },
             )
         },
@@ -67,7 +80,7 @@ fun EcranRecurrences(
             ExtendedFloatingActionButton(
                 onClick = onNouvelle,
                 icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-                text = { Text("Nouvelle") },
+                text = { Text(stringResource(Res.string.action_nouvelle)) },
             )
         },
     ) { marges ->
@@ -79,9 +92,9 @@ fun EcranRecurrences(
             if (e.liste.isEmpty()) {
                 item {
                     EtatVide(
-                        "🔁",
-                        "Aucune opération récurrente",
-                        "Loyer, salaire, abonnements… Créez-les une fois, elles s'ajouteront toutes seules à chaque échéance.",
+                        Icons.Filled.Repeat,
+                        stringResource(Res.string.recurrences_vide_titre),
+                        stringResource(Res.string.recurrences_vide_detail),
                     )
                 }
             } else {
@@ -89,7 +102,7 @@ fun EcranRecurrences(
                     Carte {
                         Row {
                             Column(Modifier.weight(1f)) {
-                                Libelle("Revenus fixes / mois")
+                                Libelle(stringResource(Res.string.recurrences_revenus_fixes))
                                 Text(
                                     e.devise.formater(e.revenusFixes),
                                     style = MaterialTheme.typography.titleMedium,
@@ -98,7 +111,7 @@ fun EcranRecurrences(
                                 )
                             }
                             Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-                                Libelle("Charges fixes / mois")
+                                Libelle(stringResource(Res.string.recurrences_charges_fixes))
                                 Text(
                                     e.devise.formater(e.chargesFixes),
                                     style = MaterialTheme.typography.titleMedium,
@@ -124,7 +137,7 @@ private fun LigneRecurrence(r: RecurrenceDetaillee, devise: Devise, onClick: () 
     val attenue = MaterialTheme.colorScheme.onSurfaceVariant
     Carte(Modifier.clickable(onClick = onClick)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            PastilleCategorie(r.categorieEmoji, r.categorieCouleur)
+            PastilleCategorie(r.categorieIcone, r.categorieCouleur)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(
@@ -135,13 +148,14 @@ private fun LigneRecurrence(r: RecurrenceDetaillee, devise: Devise, onClick: () 
                     color = if (r.active) MaterialTheme.colorScheme.onSurface else attenue,
                 )
                 Text(
-                    devise.formater(if (revenu) r.montant else -r.montant, signe = true) + " · " + f.libelle.lowercase(),
+                    devise.formater(if (revenu) r.montant else -r.montant, signe = true) + " · " + stringResource(f.libelle).lowercase(),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = if (!r.active) attenue else if (revenu) palette.revenu else MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
-                    if (r.active) "Prochaine : ${libelleDateCourte(r.prochaineEcheance)}" else "En pause",
+                    if (r.active) stringResource(Res.string.recurrences_prochaine, libelleDateCourte(r.prochaineEcheance))
+                    else stringResource(Res.string.recurrence_en_pause),
                     style = MaterialTheme.typography.bodySmall,
                     color = attenue,
                 )
