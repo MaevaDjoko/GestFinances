@@ -16,6 +16,8 @@ data class EtatEdition(
     val frequence: Frequence? = null,
     /** Récurrence d'origine, pour une opération générée automatiquement. */
     val recurrenceId: Long? = null,
+    /** Porte-monnaie alimenté, pour un versement : conservé à la modification. */
+    val porteMonnaieId: Long? = null,
     val erreur: StringResource? = null,
     val termine: Boolean = false,
 ) {

@@ -32,9 +32,9 @@
 
     <!-- ===== Navigation ===== -->
     <string name="onglet_accueil">Accueil</string>
-    <string name="onglet_operations">Opérations</string>
     <string name="onglet_budgets">Budgets</string>
     <string name="onglet_stats">Stats</string>
+    <string name="onglet_porte_monnaie">Porte-monnaie</string>
 
     <!-- ===== Dates ===== -->
     <string-array name="noms_mois">
@@ -146,6 +146,19 @@
     <string name="budgets_depasse">Dépassé</string>
     <string name="budgets_pourcentage">%1$d %</string>
     <string name="budgets_plafond_mensuel">Plafond mensuel</string>
+    <string name="budgets_montant_mensuel">Montant mensuel</string>
+    <string name="budgets_aide_methode">Touchez une catégorie pour ajuster son montant à tout moment.</string>
+    <string name="repartition_enveloppe">%1$s · %2$d %</string>
+    <string name="repartition_montant">Montant de l\'enveloppe : %1$s / mois</string>
+    <string name="repartition_montant_epargne">À mettre de côté : au moins %1$s / mois</string>
+    <string name="repartition_reste">Réparti : %1$s · reste %2$s à répartir</string>
+    <string name="repartition_au_dela">Réparti : %1$s · %2$s au-delà de l\'enveloppe</string>
+    <string name="repartition_sans_revenus">Le montant de l\'enveloppe sera calculé dès que vous aurez un mois complet de revenus.</string>
+    <string name="repartition_auto">Répartir automatiquement</string>
+    <string name="repartition_auto_titre">Répartir l\'enveloppe « %1$s » ?</string>
+    <string name="repartition_auto_detail">Les montants des catégories de cette enveloppe seront remplacés, au prorata de vos dépenses des 3 derniers mois. Vous pourrez ensuite les ajuster un par un.</string>
+    <string name="repartition_aucune_categorie">Aucune catégorie dans cette enveloppe : classez vos catégories dans Réglages > Catégories.</string>
+    <string name="action_repartir">Répartir</string>
 
     <!-- ===== Statistiques ===== -->
     <string name="stats_titre">Statistiques</string>
@@ -240,6 +253,8 @@
     <string name="visionboard_intro">Quels sont vos projets ? Notez ce que vous voulez financer, à court, moyen et long terme. Vous pourrez compléter votre vision board à tout moment.</string>
     <string name="visionboard_exemple">Par exemple : %1$s.</string>
     <string name="visionboard_ajouter">Ajouter un objectif</string>
+    <string name="visionboard_creer_porte_monnaie">Créer son porte-monnaie</string>
+    <string name="visionboard_mis_de_cote">%1$s / %2$s mis de côté</string>
     <string name="visionboard_montant_vise">Objectif : %1$s</string>
     <string name="objectif_nouveau">Nouvel objectif</string>
     <string name="objectif_modifier">Modifier l'objectif</string>
@@ -256,6 +271,7 @@
     <string name="methode_nom">%1$d/%2$d/%3$d</string>
     <string name="methode_detail">%1$d % charges · %2$d % loisirs · %3$d % épargne</string>
     <string name="methode_conseillee">Conseillée</string>
+    <string name="methode_retirer">Ne plus suivre de méthode</string>
     <string name="methode_choisir">Choisir ma méthode</string>
     <string name="methode_cibles">Chaque mois : charges ≤ %1$s · loisirs ≤ %2$s · épargne ≥ %3$s</string>
     <string name="epargne_periode">%1$s – %2$s</string>
@@ -275,4 +291,43 @@
     <string name="suivi_titre">Méthode %1$s · %2$s</string>
     <string name="suivi_sans_revenus">Pas encore de revenus ce mois-ci : la répartition s'affichera dès le premier revenu.</string>
     <string name="suivi_choisir_detail">50/30/20 ou 75/10/15 : l'appli analyse vos 3 derniers mois pour vous conseiller.</string>
+
+    <!-- ===== Porte-monnaie ===== -->
+    <string name="pm_titre">Mes porte-monnaie</string>
+    <string name="pm_mis_de_cote">Mis de côté</string>
+    <string name="pm_a_verser">À verser ce mois-ci : %1$s</string>
+    <string name="pm_tout_verse">Tous les porte-monnaie sont remplis pour ce mois-ci.</string>
+    <string name="pm_section_annuelles">Dépenses annuelles</string>
+    <string name="pm_section_objectifs">Objectifs du vision board</string>
+    <string name="pm_vide_titre">Aucun porte-monnaie</string>
+    <string name="pm_vide_detail">Assurance, impôts, cadeaux de Noël… Mettez un peu de côté chaque mois pour ne plus être pris de court.</string>
+    <string name="pm_nouveau">Dépense annuelle</string>
+    <string name="pm_solde_cible">%1$s / %2$s</string>
+    <string name="pm_echeance">Pour le %1$s</string>
+    <string name="pm_echeance_annuelle">Chaque année · prochaine le %1$s</string>
+    <string name="pm_echeance_depassee">Échéance passée : pensez à régler la dépense.</string>
+    <string name="pm_echeance_depassee_incomplet">Échéance passée : il manque %1$s pour pouvoir régler la dépense.</string>
+    <string name="pm_versement_conseille">Versement conseillé : %1$s / mois</string>
+    <string name="pm_rempli_ce_mois">Rempli ce mois-ci</string>
+    <string name="pm_atteint">Montant atteint</string>
+    <string name="pm_remplir">Remplir</string>
+    <string name="pm_regler">Régler</string>
+    <string name="pm_remplir_titre">Remplir « %1$s »</string>
+    <string name="pm_remplir_aide">Le versement est enregistré comme une dépense « %1$s ».</string>
+    <string name="pm_regler_titre">Régler « %1$s »</string>
+    <string name="pm_regler_aide">Payé avec l\'argent mis de côté : cette dépense ne compte pas une seconde fois.</string>
+    <string name="pm_regler_annuel">L\'échéance passera au %1$s.</string>
+    <string name="pm_regler_trop">Le porte-monnaie contient %1$s : saisissez le reste comme une dépense normale.</string>
+    <string name="pm_edition_nouveau">Nouveau porte-monnaie</string>
+    <string name="pm_edition_modifier">Modifier le porte-monnaie</string>
+    <string name="pm_nom">Nom (ex. Assurance auto, Noël)</string>
+    <string name="pm_montant_cible">Montant à prévoir</string>
+    <string name="pm_date">À prévoir pour le %1$s</string>
+    <string name="pm_annuel">Revient chaque année</string>
+    <string name="pm_annuel_aide">Une fois réglée, l\'échéance passe à l\'année suivante.</string>
+    <string name="pm_categorie_aide">Les versements sont enregistrés comme des dépenses de cette catégorie.</string>
+    <string name="pm_objectif_lie">Lié à l\'objectif « %1$s » : le nom, l\'icône et le montant suivent l\'objectif.</string>
+    <string name="pm_supprimer_titre">Supprimer ce porte-monnaie ?</string>
+    <string name="pm_supprimer_detail">Les versements déjà faits restent dans vos opérations.</string>
+    <string name="erreur_nom">Donnez un nom.</string>
 </resources>

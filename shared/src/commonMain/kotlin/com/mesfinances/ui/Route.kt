@@ -12,6 +12,10 @@ sealed interface Route {
     @Serializable data object Recurrences : Route
     @Serializable data object VisionBoard : Route
     @Serializable data object MethodeEpargne : Route
+    @Serializable data object PorteMonnaies : Route
+
+    /** [id] = -1 pour un nouveau porte-monnaie ; [objectifId] ≥ 0 pour celui d'un objectif du vision board. */
+    @Serializable data class EditionPorteMonnaie(val id: Long = -1, val objectifId: Long = -1) : Route
 
     /**
      * [id] = -1 pour une nouvelle opération ; [type] = type proposé par défaut ;

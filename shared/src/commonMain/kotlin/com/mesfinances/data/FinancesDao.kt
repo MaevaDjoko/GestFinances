@@ -19,7 +19,8 @@ interface FinancesDao {
         """
         SELECT c.id, c.nom, c.icone, c.couleur, c.type, c.enveloppe,
                (SELECT COUNT(*) FROM transactions t WHERE t.categorieId = c.id)
-             + (SELECT COUNT(*) FROM recurrences r WHERE r.categorieId = c.id) AS utilisations
+             + (SELECT COUNT(*) FROM recurrences r WHERE r.categorieId = c.id)
+             + (SELECT COUNT(*) FROM porte_monnaies p WHERE p.categorieId = c.id) AS utilisations
         FROM categories c
         ORDER BY c.type, c.id
         """
@@ -39,6 +40,7 @@ interface FinancesDao {
         """
         SELECT (SELECT COUNT(*) FROM transactions WHERE categorieId = :id)
              + (SELECT COUNT(*) FROM recurrences WHERE categorieId = :id)
+             + (SELECT COUNT(*) FROM porte_monnaies WHERE categorieId = :id)
         """
     )
     suspend fun utilisationsCategorie(id: Long): Int
@@ -157,10 +159,54 @@ interface FinancesDao {
     @Query("DELETE FROM objectifs WHERE id = :id")
     suspend fun supprimerObjectif(id: Long)
 
+    @Query("SELECT * FROM objectifs WHERE id = :id")
+    suspend fun objectif(id: Long): ObjectifEntity?
+
+    // ---- Porte-monnaie ----
+    @Query(
+        """
+        SELECT p.id, COALESCE(o.titre, p.nom) AS nom, COALESCE(o.icone, p.icone) AS icone, c.couleur, c.nom AS categorieNom,
+               COALESCE(o.montantCible, p.cible) AS cible, p.echeance, p.annuel, p.categorieId, p.objectifId,
+               (SELECT COALESCE(SUM(t.montant), 0) FROM transactions t WHERE t.porteMonnaieId = p.id)
+             - (SELECT COALESCE(SUM(r.montant), 0) FROM paiements_porte_monnaie r WHERE r.porteMonnaieId = p.id) AS solde,
+               (SELECT MAX(t.jour) FROM transactions t WHERE t.porteMonnaieId = p.id) AS dernierVersement
+        FROM porte_monnaies p
+        JOIN categories c ON c.id = p.categorieId
+        LEFT JOIN objectifs o ON o.id = p.objectifId
+        ORDER BY p.objectifId IS NOT NULL, p.echeance
+        """
+    )
+    fun porteMonnaies(): Flow<List<PorteMonnaieDetaille>>
+
+    @Query("SELECT * FROM porte_monnaies WHERE id = :id")
+    suspend fun porteMonnaie(id: Long): PorteMonnaieEntity?
+
+    @Query("SELECT * FROM porte_monnaies WHERE objectifId = :objectifId")
+    suspend fun porteMonnaieDeLObjectif(objectifId: Long): PorteMonnaieEntity?
+
+    @Upsert
+    suspend fun enregistrerPorteMonnaie(porteMonnaie: PorteMonnaieEntity): Long
+
+    @Query("DELETE FROM porte_monnaies WHERE id = :id")
+    suspend fun supprimerPorteMonnaie(id: Long)
+
+    @Insert
+    suspend fun insererPaiement(paiement: PaiementPorteMonnaieEntity)
+
+    /** Enregistre un paiement et, pour une dépense annuelle, reporte l'échéance d'un an. */
+    @Transaction
+    suspend fun regler(paiement: PaiementPorteMonnaieEntity, porteMonnaie: PorteMonnaieEntity) {
+        insererPaiement(paiement)
+        enregistrerPorteMonnaie(porteMonnaie)
+    }
+
     // ---- Réglages ----
     @Query("SELECT valeur FROM reglages WHERE cle = :cle")
     fun reglage(cle: String): Flow<String?>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun enregistrerReglage(reglage: ReglageEntity)
+
+    @Query("DELETE FROM reglages WHERE cle = :cle")
+    suspend fun supprimerReglage(cle: String)
 }

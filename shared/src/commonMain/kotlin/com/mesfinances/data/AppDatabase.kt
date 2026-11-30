@@ -13,8 +13,9 @@ import kotlinx.coroutines.IO
     entities = [
         CategorieEntity::class, TransactionEntity::class, BudgetEntity::class,
         ReglageEntity::class, RecurrenceEntity::class, ObjectifEntity::class,
+        PorteMonnaieEntity::class, PaiementPorteMonnaieEntity::class,
     ],
-    version = 5,
+    version = 6,
     autoMigrations = [
         // v2 : opérations récurrentes (nouvelle table + colonne transactions.recurrenceId).
         AutoMigration(from = 1, to = 2),
@@ -22,6 +23,8 @@ import kotlinx.coroutines.IO
         AutoMigration(from = 2, to = 3),
         // v4 : emojis remplacés par des icônes Material (voir MIGRATION_3_4).
         // v5 : enveloppe (charges / loisirs / épargne) des catégories (voir MIGRATION_4_5).
+        // v6 : porte-monnaie (dépenses annuelles et objectifs) + colonne transactions.porteMonnaieId.
+        AutoMigration(from = 5, to = 6),
     ],
 )
 @ConstructedBy(AppDatabaseConstructor::class)

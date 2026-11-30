@@ -7,6 +7,7 @@ import com.mesfinances.domain.Icone
 import com.mesfinances.domain.MethodeEpargne
 import com.mesfinances.domain.Mois
 import com.mesfinances.domain.Repartition
+import com.mesfinances.domain.anneeSuivante
 import com.mesfinances.domain.aujourdhui
 import com.mesfinances.resources.Res
 import com.mesfinances.resources.categorie_defaut_activite_annexe
@@ -45,6 +46,7 @@ class FinancesRepository(private val dao: FinancesDao) {
 
     val devise: Flow<Devise> = dao.reglage(CLE_DEVISE).map { code -> Devise.depuisCode(code) }
     val objectifs: Flow<List<ObjectifEntity>> = dao.objectifs()
+    val porteMonnaies: Flow<List<PorteMonnaieDetaille>> = dao.porteMonnaies()
 
     val methodeEpargne: Flow<MethodeEpargne?> = dao.reglage(CLE_METHODE_EPARGNE).map { MethodeEpargne.depuis(it) }
 
@@ -143,10 +145,52 @@ class FinancesRepository(private val dao: FinancesDao) {
 
     suspend fun terminerVisionBoard() = dao.enregistrerReglage(ReglageEntity(CLE_VISION_BOARD, "1"))
 
+    suspend fun objectif(id: Long): ObjectifEntity? = dao.objectif(id)
+
+    // ---- Porte-monnaie ----
+
+    suspend fun porteMonnaie(id: Long): PorteMonnaieEntity? = dao.porteMonnaie(id)
+
+    suspend fun porteMonnaieDeLObjectif(objectifId: Long): PorteMonnaieEntity? = dao.porteMonnaieDeLObjectif(objectifId)
+
+    suspend fun enregistrerPorteMonnaie(porteMonnaie: PorteMonnaieEntity) =
+        dao.enregistrerPorteMonnaie(porteMonnaie.copy(nom = porteMonnaie.nom.trim()))
+
+    /** Supprime le porte-monnaie et ses paiements ; les versements restent dans les opérations. */
+    suspend fun supprimerPorteMonnaie(id: Long) = dao.supprimerPorteMonnaie(id)
+
+    /** Versement du mois : une dépense dans la catégorie du porte-monnaie, qui alimente son solde. */
+    suspend fun remplir(porteMonnaie: PorteMonnaieDetaille, montant: Long, jour: Long) =
+        dao.enregistrerTransaction(
+            TransactionEntity(
+                montant = montant,
+                type = TypeFlux.DEPENSE,
+                categorieId = porteMonnaie.categorieId,
+                note = porteMonnaie.nom,
+                jour = jour,
+                porteMonnaieId = porteMonnaie.id,
+            )
+        )
+
+    /**
+     * Règle une dépense avec l'argent du porte-monnaie : elle n'est pas comptée une seconde fois
+     * (les versements l'ont déjà été). Une dépense annuelle passe à l'échéance de l'année suivante.
+     */
+    suspend fun regler(porteMonnaieId: Long, montant: Long, jour: Long) {
+        val p = dao.porteMonnaie(porteMonnaieId) ?: return
+        dao.regler(
+            PaiementPorteMonnaieEntity(porteMonnaieId = p.id, montant = montant, jour = jour),
+            if (p.annuel) p.copy(echeance = anneeSuivante(p.echeance)) else p,
+        )
+    }
+
     // ---- Méthode d'épargne ----
 
     suspend fun choisirMethodeEpargne(methode: MethodeEpargne) =
         dao.enregistrerReglage(ReglageEntity(CLE_METHODE_EPARGNE, methode.name))
+
+    /** Arrête le suivi d'une méthode d'épargne : l'appli revient à l'invitation à en choisir une. */
+    suspend fun retirerMethodeEpargne() = dao.supprimerReglage(CLE_METHODE_EPARGNE)
 
     /** Répartition des revenus entre charges (fixes + variables), loisirs et épargne, de [premier] à [dernier] inclus. */
     fun analyseEpargne(premier: Mois, dernier: Mois): Flow<AnalyseEpargne> = combine(
@@ -166,6 +210,7 @@ class FinancesRepository(private val dao: FinancesDao) {
                 mois = moisCouverts(premier, dernier, debutDonnees),
             ),
             chargesVariables = charges.filter { it.variable > 0 }.sortedByDescending { it.variable },
+            depenses = depenses,
         )
     }
 
@@ -175,6 +220,9 @@ class FinancesRepository(private val dao: FinancesDao) {
         if (plafond == null || plafond <= 0) dao.supprimerBudget(categorieId)
         else dao.enregistrerBudget(BudgetEntity(categorieId, plafond))
     }
+
+    /** Enregistre plusieurs plafonds d'un coup (catégorie → plafond ; 0 retire le plafond). */
+    suspend fun definirBudgets(plafonds: Map<Long, Long>) = plafonds.forEach { (id, plafond) -> definirBudget(id, plafond) }
 
     suspend fun definirDevise(devise: Devise) =
         dao.enregistrerReglage(ReglageEntity(CLE_DEVISE, devise.code))

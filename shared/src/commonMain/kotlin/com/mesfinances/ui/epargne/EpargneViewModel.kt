@@ -26,4 +26,8 @@ class EpargneViewModel(private val repo: FinancesRepository) : ViewModel() {
     fun choisir(methode: MethodeEpargne) {
         viewModelScope.launch { repo.choisirMethodeEpargne(methode) }
     }
+
+    fun retirer() {
+        viewModelScope.launch { repo.retirerMethodeEpargne() }
+    }
 }

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -17,11 +18,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -35,10 +38,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mesfinances.data.ObjectifEntity
+import com.mesfinances.data.PorteMonnaieDetaille
 import com.mesfinances.domain.Devise
 import com.mesfinances.domain.Horizon
 import com.mesfinances.resources.Res
@@ -51,8 +56,10 @@ import com.mesfinances.resources.supprimer_element
 import com.mesfinances.resources.visionboard_ajouter
 import com.mesfinances.resources.visionboard_bienvenue
 import com.mesfinances.resources.visionboard_commencer
+import com.mesfinances.resources.visionboard_creer_porte_monnaie
 import com.mesfinances.resources.visionboard_exemple
 import com.mesfinances.resources.visionboard_intro
+import com.mesfinances.resources.visionboard_mis_de_cote
 import com.mesfinances.resources.visionboard_montant_vise
 import com.mesfinances.resources.visionboard_titre
 import com.mesfinances.ui.components.Carte
@@ -74,6 +81,8 @@ import org.koin.compose.viewmodel.koinViewModel
 fun EcranVisionBoard(
     premierLancement: Boolean,
     onTermine: () -> Unit,
+    /** Ouvre le porte-monnaie d'un objectif (création si besoin) ; null = indisponible (premier lancement). */
+    onPorteMonnaie: ((objectifId: Long) -> Unit)? = null,
     vm: VisionBoardViewModel = koinViewModel(),
 ) {
     val e by vm.etat.collectAsStateWithLifecycle()
@@ -132,10 +141,12 @@ fun EcranVisionBoard(
                     CarteHorizon(
                         horizon = h,
                         objectifs = e.parHorizon(h),
+                        porteMonnaies = e.porteMonnaies,
                         devise = e.devise,
                         onAjouter = { creation = h },
                         onOuvrir = { edition = it },
                         onSupprimer = { aSupprimer = it },
+                        onPorteMonnaie = onPorteMonnaie,
                     )
                 }
             }
@@ -178,10 +189,12 @@ fun EcranVisionBoard(
 private fun CarteHorizon(
     horizon: Horizon,
     objectifs: List<ObjectifEntity>,
+    porteMonnaies: Map<Long, PorteMonnaieDetaille>,
     devise: Devise,
     onAjouter: () -> Unit,
     onOuvrir: (ObjectifEntity) -> Unit,
     onSupprimer: (ObjectifEntity) -> Unit,
+    onPorteMonnaie: ((Long) -> Unit)?,
 ) {
     Carte {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -201,7 +214,9 @@ private fun CarteHorizon(
                     modifier = Modifier.padding(top = 8.dp),
                 )
             } else {
-                objectifs.forEach { o -> LigneObjectif(o, devise, { onOuvrir(o) }, { onSupprimer(o) }) }
+                objectifs.forEach { o ->
+                    LigneObjectif(o, porteMonnaies[o.id], devise, { onOuvrir(o) }, { onSupprimer(o) }, onPorteMonnaie?.let { { it(o.id) } })
+                }
             }
             TextButton(onClick = onAjouter) {
                 Icon(Icons.Filled.Add, contentDescription = null)
@@ -212,7 +227,14 @@ private fun CarteHorizon(
 }
 
 @Composable
-private fun LigneObjectif(o: ObjectifEntity, devise: Devise, onClick: () -> Unit, onSupprimer: () -> Unit) {
+private fun LigneObjectif(
+    o: ObjectifEntity,
+    porteMonnaie: PorteMonnaieDetaille?,
+    devise: Devise,
+    onClick: () -> Unit,
+    onSupprimer: () -> Unit,
+    onPorteMonnaie: (() -> Unit)?,
+) {
     Row(
         Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -227,6 +249,28 @@ private fun LigneObjectif(o: ObjectifEntity, devise: Devise, onClick: () -> Unit
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            }
+            if (porteMonnaie != null) {
+                val progression = if (porteMonnaie.cible <= 0) 1f else (porteMonnaie.solde.toFloat() / porteMonnaie.cible).coerceIn(0f, 1f)
+                Column(Modifier.clickable(enabled = onPorteMonnaie != null) { onPorteMonnaie?.invoke() }.padding(vertical = 4.dp)) {
+                    LinearProgressIndicator(
+                        progress = { progression },
+                        modifier = Modifier.fillMaxWidth().height(6.dp),
+                        strokeCap = StrokeCap.Round,
+                        gapSize = 0.dp,
+                        drawStopIndicator = {},
+                    )
+                    Text(
+                        stringResource(Res.string.visionboard_mis_de_cote, devise.formater(porteMonnaie.solde), devise.formater(porteMonnaie.cible)),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            } else if (onPorteMonnaie != null) {
+                TextButton(onClick = onPorteMonnaie, contentPadding = PaddingValues(0.dp)) {
+                    Icon(Icons.Outlined.AccountBalanceWallet, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Text(stringResource(Res.string.visionboard_creer_porte_monnaie), Modifier.padding(start = 6.dp))
+                }
             }
         }
         IconButton(onClick = onSupprimer) {

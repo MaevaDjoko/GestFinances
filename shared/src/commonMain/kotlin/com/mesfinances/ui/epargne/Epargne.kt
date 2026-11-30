@@ -9,11 +9,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.HourglassEmpty
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Warning
@@ -60,6 +62,7 @@ import com.mesfinances.resources.methode_choisir
 import com.mesfinances.resources.methode_cibles
 import com.mesfinances.resources.methode_conseillee
 import com.mesfinances.resources.methode_detail
+import com.mesfinances.resources.methode_retirer
 import com.mesfinances.resources.methode_titre
 import com.mesfinances.ui.components.Carte
 import com.mesfinances.ui.components.Libelle
@@ -120,6 +123,14 @@ fun EcranMethodeEpargne(
                         devise = e.devise,
                         onChoisir = { vm.choisir(m) },
                     )
+                }
+            }
+            if (e.methode != null) {
+                item {
+                    TextButton(onClick = vm::retirer) {
+                        Icon(Icons.Filled.Close, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Text(stringResource(Res.string.methode_retirer), Modifier.padding(start = 6.dp))
+                    }
                 }
             }
             item {

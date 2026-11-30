@@ -11,7 +11,9 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class VisionBoardViewModel(private val repo: FinancesRepository) : ViewModel() {
-    val etat: StateFlow<EtatVisionBoard> = combine(repo.devise, repo.objectifs) { d, o -> EtatVisionBoard(d, o) }
+    val etat: StateFlow<EtatVisionBoard> = combine(repo.devise, repo.objectifs, repo.porteMonnaies) { d, o, pm ->
+        EtatVisionBoard(d, o, pm.filter { it.objectifId != null }.associateBy { it.objectifId!! })
+    }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), EtatVisionBoard())
 
     fun enregistrer(objectif: ObjectifEntity) {

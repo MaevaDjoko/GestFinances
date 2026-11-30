@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Star
@@ -33,14 +33,16 @@ import com.mesfinances.data.FinancesRepository
 import com.mesfinances.resources.Res
 import com.mesfinances.resources.onglet_accueil
 import com.mesfinances.resources.onglet_budgets
-import com.mesfinances.resources.onglet_operations
+import com.mesfinances.resources.onglet_porte_monnaie
 import com.mesfinances.resources.onglet_stats
 import com.mesfinances.ui.Route
 import com.mesfinances.ui.accueil.EcranAccueil
 import com.mesfinances.ui.budgets.EcranBudgets
 import com.mesfinances.ui.categories.EcranCategories
-import com.mesfinances.ui.epargne.EcranMethodeEpargne
 import com.mesfinances.ui.edition.EcranEdition
+import com.mesfinances.ui.epargne.EcranMethodeEpargne
+import com.mesfinances.ui.portemonnaie.EcranEditionPorteMonnaie
+import com.mesfinances.ui.portemonnaie.EcranPorteMonnaies
 import com.mesfinances.ui.recurrences.EcranEditionRecurrence
 import com.mesfinances.ui.recurrences.EcranRecurrences
 import com.mesfinances.ui.reglages.EcranReglages
@@ -58,8 +60,8 @@ private data class Onglet(val route: Route, val classe: KClass<*>, val titre: St
 
 private val ONGLETS = listOf(
     Onglet(Route.Accueil, Route.Accueil::class, Res.string.onglet_accueil, Icons.Filled.Home),
-    Onglet(Route.Transactions, Route.Transactions::class, Res.string.onglet_operations, Icons.AutoMirrored.Filled.List),
     Onglet(Route.Budgets, Route.Budgets::class, Res.string.onglet_budgets, Icons.Filled.Star),
+    Onglet(Route.PorteMonnaies, Route.PorteMonnaies::class, Res.string.onglet_porte_monnaie, Icons.Filled.AccountBalanceWallet),
     Onglet(Route.Stats, Route.Stats::class, Res.string.onglet_stats, Icons.Filled.Info),
 )
 
@@ -125,16 +127,12 @@ private fun Navigation() {
                     onRecurrences = { nav.navigate(Route.Recurrences) },
                     onVisionBoard = { nav.navigate(Route.VisionBoard) },
                     onOuvrirRecurrence = ouvrirRecurrence,
-                    onVoirTout = {
-                        nav.navigate(Route.Transactions) {
-                            popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-                            launchSingleTop = true
-                        }
-                    },
+                    onVoirTout = { nav.navigate(Route.Transactions) },
                 )
             }
             composable<Route.Transactions> {
                 EcranTransactions(
+                    onRetour = { nav.popBackStack() },
                     onAjouter = { ouvrirEdition(-1, 0) },
                     onOuvrir = { id -> ouvrirEdition(id, 0) },
                 )
@@ -171,11 +169,25 @@ private fun Navigation() {
                     onOuvrirRecurrence = ouvrirRecurrence,
                 )
             }
+            composable<Route.PorteMonnaies> {
+                EcranPorteMonnaies(
+                    onNouveau = { nav.navigate(Route.EditionPorteMonnaie()) },
+                    onOuvrir = { id -> nav.navigate(Route.EditionPorteMonnaie(id = id)) },
+                )
+            }
+            composable<Route.EditionPorteMonnaie> { e ->
+                val r = e.toRoute<Route.EditionPorteMonnaie>()
+                EcranEditionPorteMonnaie(id = r.id, objectifId = r.objectifId, onTermine = { nav.popBackStack() })
+            }
             composable<Route.MethodeEpargne> {
                 EcranMethodeEpargne(onRetour = { nav.popBackStack() }, onCategories = { nav.navigate(Route.Categories) })
             }
             composable<Route.VisionBoard> {
-                EcranVisionBoard(premierLancement = false, onTermine = { nav.popBackStack() })
+                EcranVisionBoard(
+                    premierLancement = false,
+                    onTermine = { nav.popBackStack() },
+                    onPorteMonnaie = { objectifId -> nav.navigate(Route.EditionPorteMonnaie(objectifId = objectifId)) },
+                )
             }
         }
     }

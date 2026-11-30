@@ -49,6 +49,7 @@ class EditionViewModel(private val repo: FinancesRepository) : ViewModel() {
                 jour = t.jour,
                 note = t.note,
                 recurrenceId = t.recurrenceId,
+                porteMonnaieId = t.porteMonnaieId,
             )
         }
     }
@@ -103,6 +104,7 @@ class EditionViewModel(private val repo: FinancesRepository) : ViewModel() {
                         note = e.note.trim(),
                         jour = e.jour,
                         recurrenceId = e.recurrenceId,
+                        porteMonnaieId = e.porteMonnaieId,
                     )
                 )
             }
